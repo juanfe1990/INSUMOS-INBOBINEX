@@ -293,71 +293,73 @@ export default function IncomeStatement() {
                                 </p>
                             )}
                         </div>
-                        <table className="w-full text-xs" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                            <thead className="text-[#949E97]">
-                                <tr className="border-b border-[#C8CDC9]">
-                                    <th className="py-2 text-left font-semibold">Concepto</th>
-                                    <th className="py-2 text-right font-semibold">Valor</th>
-                                    <th className="py-2 text-right font-semibold">% ventas</th>
-                                    {prev && (
-                                        <>
-                                            <th className="py-2 text-right font-semibold" title={`${pFrom} a ${pTo}`}>
-                                                Periodo anterior
-                                            </th>
-                                            <th className="py-2 text-right font-semibold">Variación</th>
-                                        </>
-                                    )}
-                                </tr>
-                            </thead>
-                            <tbody className="text-[#2E4040]">
-                                {lines.map((l) => {
-                                    if (l.level === 'sub' && l.group && !open[l.group]) return null;
-                                    const variation = l.prev !== null && l.prev !== 0 ? (l.cur - l.prev) / Math.abs(l.prev) : null;
-                                    const isGroupHead =
-                                        l.key === 'opex_total' ||
-                                        l.key === 'non_operating_total' ||
-                                        (l.key === 'mermas' && lines.some((x) => x.group === 'waste'));
-                                    const groupKey = l.key === 'opex_total' ? 'opex' : l.key === 'mermas' ? 'waste' : 'nonop';
-                                    const negative = l.level === 'result' && l.cur < 0;
-                                    return (
-                                        <tr
-                                            key={l.key}
-                                            className={
-                                                l.level === 'result'
-                                                    ? 'border-y border-[#2E4040]/20 bg-[#F8F9FA] font-bold'
-                                                    : l.level === 'total'
-                                                      ? 'border-t border-[#C8CDC9]/60 font-semibold'
-                                                      : ''
-                                            }
-                                        >
-                                            <td className={`py-1.5 ${l.level === 'sub' ? 'pl-6 text-[#949E97]' : ''}`}>
-                                                {isGroupHead ? (
-                                                    <button
-                                                        onClick={() => setOpen((o) => ({ ...o, [groupKey]: !o[groupKey] }))}
-                                                        className="inline-flex items-center gap-1"
-                                                    >
-                                                        {open[groupKey] ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
-                                                        {l.label}
-                                                    </button>
-                                                ) : (
-                                                    l.label
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-xs" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                                <thead className="text-[#949E97]">
+                                    <tr className="border-b border-[#C8CDC9]">
+                                        <th className="py-2 text-left font-semibold">Concepto</th>
+                                        <th className="py-2 text-right font-semibold">Valor</th>
+                                        <th className="py-2 text-right font-semibold">% ventas</th>
+                                        {prev && (
+                                            <>
+                                                <th className="py-2 text-right font-semibold" title={`${pFrom} a ${pTo}`}>
+                                                    Periodo anterior
+                                                </th>
+                                                <th className="py-2 text-right font-semibold">Variación</th>
+                                            </>
+                                        )}
+                                    </tr>
+                                </thead>
+                                <tbody className="text-[#2E4040]">
+                                    {lines.map((l) => {
+                                        if (l.level === 'sub' && l.group && !open[l.group]) return null;
+                                        const variation = l.prev !== null && l.prev !== 0 ? (l.cur - l.prev) / Math.abs(l.prev) : null;
+                                        const isGroupHead =
+                                            l.key === 'opex_total' ||
+                                            l.key === 'non_operating_total' ||
+                                            (l.key === 'mermas' && lines.some((x) => x.group === 'waste'));
+                                        const groupKey = l.key === 'opex_total' ? 'opex' : l.key === 'mermas' ? 'waste' : 'nonop';
+                                        const negative = l.level === 'result' && l.cur < 0;
+                                        return (
+                                            <tr
+                                                key={l.key}
+                                                className={
+                                                    l.level === 'result'
+                                                        ? 'border-y border-[#2E4040]/20 bg-[#F8F9FA] font-bold'
+                                                        : l.level === 'total'
+                                                          ? 'border-t border-[#C8CDC9]/60 font-semibold'
+                                                          : ''
+                                                }
+                                            >
+                                                <td className={`py-1.5 ${l.level === 'sub' ? 'pl-6 text-[#949E97]' : ''}`}>
+                                                    {isGroupHead ? (
+                                                        <button
+                                                            onClick={() => setOpen((o) => ({ ...o, [groupKey]: !o[groupKey] }))}
+                                                            className="inline-flex items-center gap-1"
+                                                        >
+                                                            {open[groupKey] ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+                                                            {l.label}
+                                                        </button>
+                                                    ) : (
+                                                        l.label
+                                                    )}
+                                                </td>
+                                                <td className={`py-1.5 text-right ${negative ? 'text-red-700' : ''}`}>{formatCOP(l.cur)}</td>
+                                                <td className="py-1.5 text-right text-[#949E97]">{revenue ? `${((l.cur / revenue) * 100).toFixed(1)}%` : '—'}</td>
+                                                {prev && (
+                                                    <>
+                                                        <td className="py-1.5 text-right text-[#949E97]">{formatCOP(l.prev || 0)}</td>
+                                                        <td className="py-1.5 text-right text-[#949E97]">
+                                                            {variation === null ? '—' : `${variation >= 0 ? '+' : ''}${(variation * 100).toFixed(1)}%`}
+                                                        </td>
+                                                    </>
                                                 )}
-                                            </td>
-                                            <td className={`py-1.5 text-right ${negative ? 'text-red-700' : ''}`}>{formatCOP(l.cur)}</td>
-                                            <td className="py-1.5 text-right text-[#949E97]">{revenue ? `${((l.cur / revenue) * 100).toFixed(1)}%` : '—'}</td>
-                                            {prev && (
-                                                <>
-                                                    <td className="py-1.5 text-right text-[#949E97]">{formatCOP(l.prev || 0)}</td>
-                                                    <td className="py-1.5 text-right text-[#949E97]">
-                                                        {variation === null ? '—' : `${variation >= 0 ? '+' : ''}${(variation * 100).toFixed(1)}%`}
-                                                    </td>
-                                                </>
-                                            )}
-                                        </tr>
-                                    );
-                                })}
-                            </tbody>
-                        </table>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
+                        </div>
                         <p className="mt-3 text-[10px] text-[#949E97]">
                             Base de causación: el costo de ventas es lo consumido por esos mismos pedidos (Kardex); los gastos se
                             reconocen por su fecha de vencimiento y en créditos solo cuentan los intereses. La provisión de renta es
@@ -397,22 +399,24 @@ export default function IncomeStatement() {
                             {(cur.top_clients as any[]).length === 0 ? (
                                 <p className="text-xs text-[#949E97]">Sin ventas en el periodo.</p>
                             ) : (
-                                <table className="w-full text-xs" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                                    <tbody className="divide-y divide-[#C8CDC9]/40">
-                                        {(cur.top_clients as any[]).map((c) => (
-                                            <tr key={c.name}>
-                                                <td className="py-1.5 text-[#2E4040]">
-                                                    {c.name}
-                                                    <span className="ml-1 text-[#949E97]">({c.orders})</span>
-                                                </td>
-                                                <td className="py-1.5 text-right font-semibold text-[#2E4040]">{formatCOP(Number(c.revenue))}</td>
-                                                <td className="py-1.5 text-right text-[#949E97]">
-                                                    {revenue ? `${((Number(c.revenue) / revenue) * 100).toFixed(0)}%` : ''}
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
+                                <div className="overflow-x-auto">
+                                    <table className="w-full text-xs" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                                        <tbody className="divide-y divide-[#C8CDC9]/40">
+                                            {(cur.top_clients as any[]).map((c) => (
+                                                <tr key={c.name}>
+                                                    <td className="py-1.5 text-[#2E4040]">
+                                                        {c.name}
+                                                        <span className="ml-1 text-[#949E97]">({c.orders})</span>
+                                                    </td>
+                                                    <td className="py-1.5 text-right font-semibold text-[#2E4040]">{formatCOP(Number(c.revenue))}</td>
+                                                    <td className="py-1.5 text-right text-[#949E97]">
+                                                        {revenue ? `${((Number(c.revenue) / revenue) * 100).toFixed(0)}%` : ''}
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
                             )}
                         </div>
                     </aside>

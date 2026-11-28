@@ -235,6 +235,12 @@ CREATE TABLE public.order_items (
 ```
 
 #### Pedidos históricos (ver `supabase/migrations/20261117010000_historical_orders.sql`)
+- ⚠️ **2026-11-27: base vaciada** a pedido del dueño para recargar el historial de facturas e ingresos. Se conservaron usuarios, clientes (50), proveedores (6), categorías y plantillas de gastos fijos, trabajadores, bobinas/material/medidas de cores, cortes por ancho, categorías y productos de otros inventarios (**stock y costo en 0**). Se borraron pedidos (numeración reiniciada), pagos, cartera, facturas de compra, gastos, cuentas y movimientos de tesorería, Kardex, desperdicios, armados y pagos a trabajadores, pedido habitual y catálogo web. Lo que sigue describe la carga anterior (feb–nov 2026), que ya **no** está en la base.
+- ✅ **2026-11-27: recarga desde `Archivo Cargue Aplicativo 27.11.2026.xlsx`** (hojas `FACTURAS ` y `REMISIONES`), mismos criterios históricos (entregado, sin inventario, pagadas con pago histórico bloqueado sin cuenta y fecha = mín(fecha límite, hoy), pendientes en cartera, costo del Excel en el P&G):
+  - **317 facturas** (FE 1–FE 327; FE 190 y FE 228 venían en dos filas -1/-2 y se unieron; FE 300 con la fecha del archivo, 11-dic-2026 (corregido el mismo día: **respetar siempre las fechas del archivo**, no aplicar correcciones de cargas anteriores); números con espacios / "No. FE 6" normalizados; IVA 19 %): ventas sin IVA $393.227.028, total $467.940.176, costo $312.626.897; **47 pendientes por $88.627.211**.
+  - **91 remisiones** (sin IVA): ventas $105.672.914, costo $87.737.667; **13 pendientes por $8.506.429**. REM 1020 repetida → la segunda `REM 1020-2`; REM 1014–1019 vencimiento = fecha; **4 de Esteban sin número** (17-sep, 22-sep, 24-sep, 2-oct) quedaron con `invoice_number` NULL.
+  - Pedidos #1–#408 en orden cronológico. Sin clientes nuevos (los 3 nombres sin punto final se asociaron al existente). La carga se subió con una función temporal protegida por token y una tabla de paso, ambas eliminadas.
+  - Los gastos fijos históricos (feb–oct) se borraron en el vaciado: el P&G de esos meses no tiene gastos hasta que se vuelvan a cargar.
 - `orders.invoice_number` (ej. "FE 310", único), `is_historical`, `historical_cost` (costo sin IVA del Excel), `historical_description`.
 - 2026-11-17: se cargaron 302 pedidos (FE 1–FE 310) desde `ARCHIVO PARA CARGAR JUANES.xlsx`: estado `entregado`, sin `order_items`/`order_products`, **sin inventario**; FE 190 y FE 228 venían en dos filas y se unieron; FE 300 tenía fecha 11-dic (error) y se cargó 11-nov.
 - Pagadas: un `customer_payments` por el total con fecha = fecha límite, **sin `account_id`** y con `customer_payments.is_historical = true` (migración `20261117020000`): el trigger `tr_protect_historical_payments` impide editarlos o borrarlos (nadie les asigna cuenta → el ingreso no se registra dos veces). Las históricas **pagadas no aparecen en Cuentas por Cobrar** y sus pagos no cuentan como "cobrado" (CxC ni estadísticas). Pendientes: quedan en cartera con `due_date` = fecha límite y se cobran normal, con cuenta.
@@ -242,6 +248,11 @@ CREATE TABLE public.order_items (
 - 39 clientes nuevos con contacto/teléfono/dirección "Por completar" y el plazo de pago más usado en el Excel.
 - 2026-11-19: **remisiones** desde `ARCHIVO REMISIONADOS JUANES.xlsx`: 83 pedidos `invoice_number = 'REM 1001'…`, `document_type = 'remision'`, **sin IVA**, mismo tratamiento histórico (pagadas con pago histórico bloqueado; 12 pendientes en cartera por $4.893.460). La REM 1020 venía repetida: la segunda (13-ago, Juan Carlos Serna) quedó como `REM 1020-2`. REM 1014–1019 tenían fecha límite anterior a la remisión: vencimiento = fecha de la remisión. 10 clientes nuevos "Por completar".
 - Gastos fijos históricos feb–oct 2026 (imagen `gastosfijos.jpeg`, migración `20261119020000`): un gasto ocasional **pagado sin cuenta** por mes (último día), categoría `Gastos fijos (histórico)` (operacional, 5195). Ojo: las ocurrencias de "ARRIENDO BODEGA" jul–oct (pendientes) podrían duplicar el arriendo incluido en esos totales.
+
+#### Envío con número de factura de Siigo (ver `20261127010000_ship_order_invoice_number.sql`)
+- **RPC `ship_order(p_order_id, p_invoice_number)`** (admin y vendedor): `listo_despacho` → `enviado` + `shipped_at` + `orders.invoice_number`; si ya está enviado/entregado solo **corrige** el número. Normaliza con `fn_normalize_invoice_number` ("fe-311", "FE311", "311" → "FE 311"; remisión "88" → "REM 88"); factura = número **obligatorio**, remisión = opcional; avisa si el número ya está en otro pedido (índice único).
+- Trigger `tr_orders_require_invoice`: ninguna **factura** (no histórica) pasa a `enviado` sin número, aunque se actualice el estado directo (apps viejas).
+- Web: "Marcar Salida / Enviado" abre `components/admin/orders/ship-order-modal.tsx` (`normalizeInvoiceNumber`); en enviados/entregados el número (o "+ N.º factura") es un botón para corregirlo. App: en el detalle, "Marcar como enviado" (solo admin) muestra el campo de la factura y "Confirmar envío".
 
 #### Factura vs. remisión: `orders.document_type` (ver `20261119010000_order_document_type.sql`)
 - `'factura' | 'remision'` (por defecto factura). `create_order` lo toma de `p_order->>'document_type'`; en la web el pedido tiene el selector **Factura / Remisión** (remisión apaga el IVA por defecto). La app crea siempre factura.
@@ -578,6 +589,11 @@ El objetivo es llevar **toda la contabilidad** de la empresa en el sistema. Toda
   - Fondo Blanco Limpio: `#FDFDFD` o `#FFFFFF`
 - **Inputs estándar:** `w-full rounded border border-[#C8CDC9] px-2.5 py-1.5 text-xs focus:border-[#3F8346] focus:outline-none`
 - **Labels estándar:** `block text-[10px] font-semibold text-[#949E97] mb-1`
+- **Responsive (móvil primero):**
+  - Modal: overlay `fixed inset-0 ... p-2 sm:p-4`; panel `max-h-[calc(100dvh-1rem)] overflow-y-auto sm:max-h-[92vh]` y rellenos `p-4 sm:p-6` / `px-4 sm:px-6`.
+  - Formularios: nunca `grid-cols-3`+ sin prefijo → `grid-cols-1 sm:grid-cols-3` (y los `col-span-N` hijos como `sm:col-span-N`, o el grid de 1 columna crea columnas implícitas y se desborda). En grids de 12: dar spans de móvil (`col-span-6 sm:col-span-4`).
+  - Tablas siempre dentro de `<div className="overflow-x-auto">`.
+  - Filas de botones/filtros con `flex-wrap`; cabeceras de módulo `flex flex-col sm:flex-row`.
 - **Nunca usar `alert()` / `confirm()` / `Alert.alert`:** en web usar `toast` (sonner) para avisos y `useConfirm()` de `components/admin/confirm-dialog.tsx` para confirmaciones; en móvil `useNotice()` (`notify` / `confirm`) e `<InlineNotice />`.
 - **Validación de Código:** Siempre ejecutar `pnpm tsc --noEmit` antes de finalizar cambios para asegurar 0 errores de tipos TypeScript.
 

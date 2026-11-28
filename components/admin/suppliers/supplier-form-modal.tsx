@@ -101,9 +101,9 @@ export default function SupplierFormModal({ supplier, onClose, onSaved }: Props)
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2E4040]/60 p-4">
-            <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-[#C8CDC9] bg-[#FDFDFD] shadow-2xl">
-                <div className="sticky top-0 flex items-center justify-between border-b border-[#C8CDC9] bg-[#FDFDFD] px-6 py-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2E4040]/60 p-2 sm:p-4">
+            <div className="max-h-[calc(100dvh-1rem)] sm:max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-[#C8CDC9] bg-[#FDFDFD] shadow-2xl">
+                <div className="sticky top-0 flex items-center justify-between border-b border-[#C8CDC9] bg-[#FDFDFD] px-4 sm:px-6 py-4">
                     <h3 className="font-heading text-lg font-bold text-[#2E4040]">
                         {supplier ? 'Editar proveedor' : 'Nuevo proveedor'}
                     </h3>
@@ -112,7 +112,7 @@ export default function SupplierFormModal({ supplier, onClose, onSaved }: Props)
                     </button>
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-5 px-6 py-5">
+                <form onSubmit={handleSubmit} className="space-y-5 px-4 sm:px-6 py-5">
                     {/* Identificación */}
                     <section className="space-y-3">
                         <h4 className="text-xs font-bold uppercase tracking-wide text-[#2E4040]">Identificación</h4>

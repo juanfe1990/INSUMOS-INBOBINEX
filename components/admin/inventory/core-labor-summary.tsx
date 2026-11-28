@@ -175,32 +175,34 @@ export default function CoreLaborSummary({ refreshKey }: { refreshKey?: number }
             ) : rows.length === 0 ? (
                 <p className="py-4 text-center text-xs text-[#949E97]">No hay armados registrados en este periodo.</p>
             ) : (
-                <table className="w-full text-xs" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                    <thead className="text-[#949E97]">
-                        <tr className="border-b border-[#C8CDC9]">
-                            <th className="py-1.5 text-left font-semibold">Medida</th>
-                            <th className="py-1.5 text-right font-semibold">Cores</th>
-                            <th className="py-1.5 text-right font-semibold">Armado</th>
-                            <th className="py-1.5 text-right font-semibold">Corte de cartón</th>
-                            <th className="py-1.5 text-right font-semibold">Total</th>
-                        </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#C8CDC9]/40 text-[#2E4040]">
-                        {totals.byCore.map((b) => (
-                            <tr key={`${b.name}|${b.length}`}>
-                                <td className="py-1.5">
-                                    <span className="font-semibold">{fmtCm(b.length)} cm</span> <span className="text-[#949E97]">{b.name}</span>
-                                </td>
-                                <td className="py-1.5 text-right">{b.units.toLocaleString('es-CO')}</td>
-                                <td className="py-1.5 text-right">{formatCOP(b.assembly)}</td>
-                                <td className="py-1.5 text-right">
-                                    {b.cutUnits > 0 ? `${formatCOP(b.cut)} (${b.cutUnits} und)` : '—'}
-                                </td>
-                                <td className="py-1.5 text-right font-semibold">{formatCOP(b.assembly + b.cut)}</td>
+                <div className="overflow-x-auto">
+                    <table className="w-full text-xs" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                        <thead className="text-[#949E97]">
+                            <tr className="border-b border-[#C8CDC9]">
+                                <th className="py-1.5 text-left font-semibold">Medida</th>
+                                <th className="py-1.5 text-right font-semibold">Cores</th>
+                                <th className="py-1.5 text-right font-semibold">Armado</th>
+                                <th className="py-1.5 text-right font-semibold">Corte de cartón</th>
+                                <th className="py-1.5 text-right font-semibold">Total</th>
                             </tr>
-                        ))}
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody className="divide-y divide-[#C8CDC9]/40 text-[#2E4040]">
+                            {totals.byCore.map((b) => (
+                                <tr key={`${b.name}|${b.length}`}>
+                                    <td className="py-1.5">
+                                        <span className="font-semibold">{fmtCm(b.length)} cm</span> <span className="text-[#949E97]">{b.name}</span>
+                                    </td>
+                                    <td className="py-1.5 text-right">{b.units.toLocaleString('es-CO')}</td>
+                                    <td className="py-1.5 text-right">{formatCOP(b.assembly)}</td>
+                                    <td className="py-1.5 text-right">
+                                        {b.cutUnits > 0 ? `${formatCOP(b.cut)} (${b.cutUnits} und)` : '—'}
+                                    </td>
+                                    <td className="py-1.5 text-right font-semibold">{formatCOP(b.assembly + b.cut)}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
             )}
         </section>
     );

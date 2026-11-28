@@ -386,66 +386,68 @@ export default function WorkersPanel() {
                                             <span className="text-xs font-bold capitalize text-[#2E4040]">{dayLabel(day)}</span>
                                             <span className="ml-auto text-xs font-bold text-[#2E4040]">{formatCOP(dayTotal)}</span>
                                         </div>
-                                        <table className="w-full text-xs" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                                            <tbody className="divide-y divide-[#C8CDC9]/40 text-[#2E4040]">
-                                                {rows.map((e) => (
-                                                    <tr key={e.id} className={selected.has(e.id) ? 'bg-[#3F8346]/5' : ''}>
-                                                        <td className="w-8 px-3 py-2">
-                                                            <input
-                                                                type="checkbox"
-                                                                checked={selected.has(e.id)}
-                                                                disabled={!e.worker_id}
-                                                                onChange={(ev) => toggle([e.id], ev.target.checked)}
-                                                                className="accent-[#3F8346]"
-                                                            />
-                                                        </td>
-                                                        <td className="py-2 pr-2">
-                                                            {e.worker_id ? (
-                                                                <span className="font-semibold">{e.worker?.full_name}</span>
-                                                            ) : (
-                                                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
-                                                                    <AlertTriangle className="h-3 w-3" /> Sin asignar
+                                        <div className="overflow-x-auto">
+                                            <table className="w-full text-xs" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                                                <tbody className="divide-y divide-[#C8CDC9]/40 text-[#2E4040]">
+                                                    {rows.map((e) => (
+                                                        <tr key={e.id} className={selected.has(e.id) ? 'bg-[#3F8346]/5' : ''}>
+                                                            <td className="w-8 px-3 py-2">
+                                                                <input
+                                                                    type="checkbox"
+                                                                    checked={selected.has(e.id)}
+                                                                    disabled={!e.worker_id}
+                                                                    onChange={(ev) => toggle([e.id], ev.target.checked)}
+                                                                    className="accent-[#3F8346]"
+                                                                />
+                                                            </td>
+                                                            <td className="py-2 pr-2">
+                                                                {e.worker_id ? (
+                                                                    <span className="font-semibold">{e.worker?.full_name}</span>
+                                                                ) : (
+                                                                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
+                                                                        <AlertTriangle className="h-3 w-3" /> Sin asignar
+                                                                    </span>
+                                                                )}
+                                                            </td>
+                                                            <td className="py-2 pr-2">
+                                                                <span className="mr-1.5 rounded border border-[#C8CDC9] px-1.5 py-0.5 text-[10px] font-semibold text-[#949E97]">
+                                                                    {KIND_LABEL[e.kind]}
                                                                 </span>
-                                                            )}
-                                                        </td>
-                                                        <td className="py-2 pr-2">
-                                                            <span className="mr-1.5 rounded border border-[#C8CDC9] px-1.5 py-0.5 text-[10px] font-semibold text-[#949E97]">
-                                                                {KIND_LABEL[e.kind]}
-                                                            </span>
-                                                            {e.description.replace(/^(Armado|Corte de cartón) — /, '')}
-                                                        </td>
-                                                        <td className="whitespace-nowrap py-2 pr-2 text-right text-[#949E97]">
-                                                            {e.units != null ? `${Number(e.units).toLocaleString('es-CO')} × ${formatCOP(Number(e.rate || 0))}` : ''}
-                                                            {Number(e.shared_with || 1) > 1 && (
-                                                                <span className="block text-[10px]">÷ {e.shared_with} personas</span>
-                                                            )}
-                                                        </td>
-                                                        <td className="py-2 pr-2 text-right font-bold">{formatCOP(Number(e.amount))}</td>
-                                                        <td className="whitespace-nowrap py-2 pr-3 text-right">
-                                                            <button
-                                                                onClick={() => setAssignTarget(e)}
-                                                                className={`mr-1 rounded-md px-2 py-1 text-[11px] font-semibold ${
-                                                                    e.worker_id
-                                                                        ? 'text-[#949E97] hover:bg-[#C8CDC9]/20 hover:text-[#2E4040]'
-                                                                        : 'bg-amber-500 text-white hover:bg-amber-600'
-                                                                }`}
-                                                                title={e.worker_id ? 'Reasignar o repartir entre varias personas' : 'Asignar a quien lo hizo'}
-                                                            >
-                                                                {e.worker_id ? 'Reasignar' : 'Asignar'}
-                                                            </button>
-                                                            <button
-                                                                onClick={() => deleteEarning(e)}
-                                                                className="rounded-md p-1 text-[#949E97] hover:bg-red-50 hover:text-red-600"
-                                                                title="Eliminar (error de registro)"
-                                                                aria-label="Eliminar"
-                                                            >
-                                                                <Trash2 className="h-3.5 w-3.5" />
-                                                            </button>
-                                                        </td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
+                                                                {e.description.replace(/^(Armado|Corte de cartón) — /, '')}
+                                                            </td>
+                                                            <td className="whitespace-nowrap py-2 pr-2 text-right text-[#949E97]">
+                                                                {e.units != null ? `${Number(e.units).toLocaleString('es-CO')} × ${formatCOP(Number(e.rate || 0))}` : ''}
+                                                                {Number(e.shared_with || 1) > 1 && (
+                                                                    <span className="block text-[10px]">÷ {e.shared_with} personas</span>
+                                                                )}
+                                                            </td>
+                                                            <td className="py-2 pr-2 text-right font-bold">{formatCOP(Number(e.amount))}</td>
+                                                            <td className="whitespace-nowrap py-2 pr-3 text-right">
+                                                                <button
+                                                                    onClick={() => setAssignTarget(e)}
+                                                                    className={`mr-1 rounded-md px-2 py-1 text-[11px] font-semibold ${
+                                                                        e.worker_id
+                                                                            ? 'text-[#949E97] hover:bg-[#C8CDC9]/20 hover:text-[#2E4040]'
+                                                                            : 'bg-amber-500 text-white hover:bg-amber-600'
+                                                                    }`}
+                                                                    title={e.worker_id ? 'Reasignar o repartir entre varias personas' : 'Asignar a quien lo hizo'}
+                                                                >
+                                                                    {e.worker_id ? 'Reasignar' : 'Asignar'}
+                                                                </button>
+                                                                <button
+                                                                    onClick={() => deleteEarning(e)}
+                                                                    className="rounded-md p-1 text-[#949E97] hover:bg-red-50 hover:text-red-600"
+                                                                    title="Eliminar (error de registro)"
+                                                                    aria-label="Eliminar"
+                                                                >
+                                                                    <Trash2 className="h-3.5 w-3.5" />
+                                                                </button>
+                                                            </td>
+                                                        </tr>
+                                                    ))}
+                                                </tbody>
+                                            </table>
+                                        </div>
                                     </section>
                                 );
                             })}
@@ -504,22 +506,24 @@ export default function WorkersPanel() {
                                         </button>
                                     </div>
                                     {openBatch === b.id && (
-                                        <table className="mb-2 ml-9 w-[calc(100%-3rem)] text-xs" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                                            <tbody className="divide-y divide-[#C8CDC9]/40 text-[#2E4040]">
-                                                {b.rows.map((p) => (
-                                                    <tr key={p.id}>
-                                                        <td className="py-1.5 font-semibold">{p.worker?.full_name}</td>
-                                                        <td className="py-1.5 text-[#949E97]">
-                                                            {p.period_from === p.period_to ? p.period_from : `${p.period_from} a ${p.period_to}`}
-                                                        </td>
-                                                        <td className="py-1.5 text-[#949E97]">
-                                                            {[p.worker?.bank_name, p.worker?.bank_account].filter(Boolean).join(' · ')}
-                                                        </td>
-                                                        <td className="py-1.5 text-right font-bold">{formatCOP(Number(p.amount))}</td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
+                                        <div className="overflow-x-auto">
+                                            <table className="mb-2 ml-9 w-[calc(100%-3rem)] text-xs" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                                                <tbody className="divide-y divide-[#C8CDC9]/40 text-[#2E4040]">
+                                                    {b.rows.map((p) => (
+                                                        <tr key={p.id}>
+                                                            <td className="py-1.5 font-semibold">{p.worker?.full_name}</td>
+                                                            <td className="py-1.5 text-[#949E97]">
+                                                                {p.period_from === p.period_to ? p.period_from : `${p.period_from} a ${p.period_to}`}
+                                                            </td>
+                                                            <td className="py-1.5 text-[#949E97]">
+                                                                {[p.worker?.bank_name, p.worker?.bank_account].filter(Boolean).join(' · ')}
+                                                            </td>
+                                                            <td className="py-1.5 text-right font-bold">{formatCOP(Number(p.amount))}</td>
+                                                        </tr>
+                                                    ))}
+                                                </tbody>
+                                            </table>
+                                        </div>
                                     )}
                                 </div>
                             ))}
@@ -535,50 +539,52 @@ export default function WorkersPanel() {
                             <p className="text-[11px] text-[#949E97]">Agrégalas para que los operarios puedan elegirlas al registrar el armado.</p>
                         </div>
                     ) : (
-                        <table className="w-full text-xs" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                            <thead className="bg-slate-50 text-[#949E97]">
-                                <tr className="border-b border-[#C8CDC9]">
-                                    <th className="px-3 py-2 text-left font-semibold">Persona</th>
-                                    <th className="px-3 py-2 text-left font-semibold">Tipo</th>
-                                    <th className="px-3 py-2 text-left font-semibold">Cuenta para pagarle</th>
-                                    <th className="px-3 py-2 text-right font-semibold">Por pagar</th>
-                                    <th className="px-3 py-2 text-right font-semibold">Pagado este mes</th>
-                                    <th className="px-3 py-2" />
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-[#C8CDC9]/50 text-[#2E4040]">
-                                {workers.map((w) => (
-                                    <tr key={w.id} className={w.is_active ? '' : 'text-[#949E97]'}>
-                                        <td className="px-3 py-2">
-                                            <div className="font-semibold">{w.full_name}</div>
-                                            <div className="text-[10px] text-[#949E97]">
-                                                {[w.document_id && `CC ${w.document_id}`, w.phone].filter(Boolean).join(' · ') || '—'}
-                                            </div>
-                                        </td>
-                                        <td className="px-3 py-2">{WORK_TYPE_LABEL[w.work_type]}</td>
-                                        <td className="px-3 py-2">{[w.bank_name, w.bank_account].filter(Boolean).join(' · ') || '—'}</td>
-                                        <td className="px-3 py-2 text-right font-bold">{formatCOP(pendingByWorker(w.id))}</td>
-                                        <td className="px-3 py-2 text-right">{formatCOP(paidThisMonth(w.id))}</td>
-                                        <td className="whitespace-nowrap px-3 py-2 text-right">
-                                            <button
-                                                onClick={() => setWorkerForm({ open: true, worker: w })}
-                                                className="mr-1 rounded-md p-1.5 text-[#2E4040] hover:bg-[#C8CDC9]/30"
-                                                title="Editar"
-                                                aria-label={`Editar ${w.full_name}`}
-                                            >
-                                                <Edit2 className="h-3.5 w-3.5" />
-                                            </button>
-                                            <button
-                                                onClick={() => toggleActive(w)}
-                                                className="rounded-md border border-[#C8CDC9] px-2 py-1 text-[11px] font-semibold hover:bg-[#C8CDC9]/20"
-                                            >
-                                                {w.is_active ? 'Desactivar' : 'Activar'}
-                                            </button>
-                                        </td>
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-xs" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                                <thead className="bg-slate-50 text-[#949E97]">
+                                    <tr className="border-b border-[#C8CDC9]">
+                                        <th className="px-3 py-2 text-left font-semibold">Persona</th>
+                                        <th className="px-3 py-2 text-left font-semibold">Tipo</th>
+                                        <th className="px-3 py-2 text-left font-semibold">Cuenta para pagarle</th>
+                                        <th className="px-3 py-2 text-right font-semibold">Por pagar</th>
+                                        <th className="px-3 py-2 text-right font-semibold">Pagado este mes</th>
+                                        <th className="px-3 py-2" />
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody className="divide-y divide-[#C8CDC9]/50 text-[#2E4040]">
+                                    {workers.map((w) => (
+                                        <tr key={w.id} className={w.is_active ? '' : 'text-[#949E97]'}>
+                                            <td className="px-3 py-2">
+                                                <div className="font-semibold">{w.full_name}</div>
+                                                <div className="text-[10px] text-[#949E97]">
+                                                    {[w.document_id && `CC ${w.document_id}`, w.phone].filter(Boolean).join(' · ') || '—'}
+                                                </div>
+                                            </td>
+                                            <td className="px-3 py-2">{WORK_TYPE_LABEL[w.work_type]}</td>
+                                            <td className="px-3 py-2">{[w.bank_name, w.bank_account].filter(Boolean).join(' · ') || '—'}</td>
+                                            <td className="px-3 py-2 text-right font-bold">{formatCOP(pendingByWorker(w.id))}</td>
+                                            <td className="px-3 py-2 text-right">{formatCOP(paidThisMonth(w.id))}</td>
+                                            <td className="whitespace-nowrap px-3 py-2 text-right">
+                                                <button
+                                                    onClick={() => setWorkerForm({ open: true, worker: w })}
+                                                    className="mr-1 rounded-md p-1.5 text-[#2E4040] hover:bg-[#C8CDC9]/30"
+                                                    title="Editar"
+                                                    aria-label={`Editar ${w.full_name}`}
+                                                >
+                                                    <Edit2 className="h-3.5 w-3.5" />
+                                                </button>
+                                                <button
+                                                    onClick={() => toggleActive(w)}
+                                                    className="rounded-md border border-[#C8CDC9] px-2 py-1 text-[11px] font-semibold hover:bg-[#C8CDC9]/20"
+                                                >
+                                                    {w.is_active ? 'Desactivar' : 'Activar'}
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
                     )}
                 </section>
             )}

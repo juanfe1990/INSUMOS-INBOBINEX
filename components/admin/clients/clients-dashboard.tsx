@@ -188,54 +188,56 @@ export default function ClientsDashboard() {
                                 <p className="py-6 text-center text-xs text-[#949E97]">Sin ventas en el periodo.</p>
                             ) : (
                                 <>
-                                    <table className="w-full text-xs" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                                        <thead className="text-[#949E97]">
-                                            <tr className="border-b border-[#C8CDC9]">
-                                                <th className="py-1.5 text-left font-semibold">Cliente</th>
-                                                <th className="w-[34%] py-1.5 text-left font-semibold">Participación</th>
-                                                <th className="py-1.5 text-right font-semibold">Pedidos</th>
-                                                <th className="py-1.5 text-right font-semibold">Rollos</th>
-                                                <th className="py-1.5 text-right font-semibold">Saldo</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className="divide-y divide-[#C8CDC9]/40 text-[#2E4040]">
-                                            {(showAllClients ? clients : clients.slice(0, 10)).map((c) => {
-                                                const share = s.revenue > 0 ? c.revenue / s.revenue : 0;
-                                                const maxRev = clients[0]?.revenue || 1;
-                                                return (
-                                                    <tr key={c.id} title={`${c.name}: ${fmtCOP(c.revenue)} · último pedido ${c.last_order}`}>
-                                                        <td className="py-1.5 pr-2">
-                                                            <div className="max-w-[200px] truncate font-semibold">{c.name}</div>
-                                                            <div className="text-[10px] text-[#949E97]">Último: {c.last_order}</div>
-                                                        </td>
-                                                        <td className="py-1.5 pr-2">
-                                                            <div className="flex items-center gap-2">
-                                                                <div className="h-2 flex-1 rounded-full bg-[#C8CDC9]/25">
-                                                                    <div
-                                                                        className="h-2 rounded-r-[4px]"
-                                                                        style={{ width: `${(c.revenue / maxRev) * 100}%`, background: BAR }}
-                                                                    />
+                                    <div className="overflow-x-auto">
+                                        <table className="w-full text-xs" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                                            <thead className="text-[#949E97]">
+                                                <tr className="border-b border-[#C8CDC9]">
+                                                    <th className="py-1.5 text-left font-semibold">Cliente</th>
+                                                    <th className="w-[34%] py-1.5 text-left font-semibold">Participación</th>
+                                                    <th className="py-1.5 text-right font-semibold">Pedidos</th>
+                                                    <th className="py-1.5 text-right font-semibold">Rollos</th>
+                                                    <th className="py-1.5 text-right font-semibold">Saldo</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody className="divide-y divide-[#C8CDC9]/40 text-[#2E4040]">
+                                                {(showAllClients ? clients : clients.slice(0, 10)).map((c) => {
+                                                    const share = s.revenue > 0 ? c.revenue / s.revenue : 0;
+                                                    const maxRev = clients[0]?.revenue || 1;
+                                                    return (
+                                                        <tr key={c.id} title={`${c.name}: ${fmtCOP(c.revenue)} · último pedido ${c.last_order}`}>
+                                                            <td className="py-1.5 pr-2">
+                                                                <div className="max-w-[200px] truncate font-semibold">{c.name}</div>
+                                                                <div className="text-[10px] text-[#949E97]">Último: {c.last_order}</div>
+                                                            </td>
+                                                            <td className="py-1.5 pr-2">
+                                                                <div className="flex items-center gap-2">
+                                                                    <div className="h-2 flex-1 rounded-full bg-[#C8CDC9]/25">
+                                                                        <div
+                                                                            className="h-2 rounded-r-[4px]"
+                                                                            style={{ width: `${(c.revenue / maxRev) * 100}%`, background: BAR }}
+                                                                        />
+                                                                    </div>
+                                                                    <span className="w-24 text-right">
+                                                                        {fmtShort(c.revenue)} · {(share * 100).toFixed(0)}%
+                                                                    </span>
                                                                 </div>
-                                                                <span className="w-24 text-right">
-                                                                    {fmtShort(c.revenue)} · {(share * 100).toFixed(0)}%
-                                                                </span>
-                                                            </div>
-                                                        </td>
-                                                        <td className="py-1.5 text-right">{c.orders}</td>
-                                                        <td className="py-1.5 text-right">{fmtN(c.rolls)}</td>
-                                                        <td className="py-1.5 text-right">
-                                                            {fmtShort(c.balance)}
-                                                            {Number(c.overdue) > 0 && (
-                                                                <span className="ml-1 inline-flex items-center gap-0.5 text-[10px] font-semibold text-red-700" title={`Vencido ${fmtCOP(c.overdue)}`}>
-                                                                    <AlertOctagon className="h-3 w-3" /> vencido
-                                                                </span>
-                                                            )}
-                                                        </td>
-                                                    </tr>
-                                                );
-                                            })}
-                                        </tbody>
-                                    </table>
+                                                            </td>
+                                                            <td className="py-1.5 text-right">{c.orders}</td>
+                                                            <td className="py-1.5 text-right">{fmtN(c.rolls)}</td>
+                                                            <td className="py-1.5 text-right">
+                                                                {fmtShort(c.balance)}
+                                                                {Number(c.overdue) > 0 && (
+                                                                    <span className="ml-1 inline-flex items-center gap-0.5 text-[10px] font-semibold text-red-700" title={`Vencido ${fmtCOP(c.overdue)}`}>
+                                                                        <AlertOctagon className="h-3 w-3" /> vencido
+                                                                    </span>
+                                                                )}
+                                                            </td>
+                                                        </tr>
+                                                    );
+                                                })}
+                                            </tbody>
+                                        </table>
+                                    </div>
                                     {clients.length > 10 && (
                                         <button onClick={() => setShowAllClients((v) => !v)} className="mt-2 text-[11px] font-semibold text-[#3F8346] hover:underline">
                                             {showAllClients ? 'Ver solo los 10 primeros' : `Ver los ${clients.length} clientes`}
@@ -260,17 +262,19 @@ export default function ClientsDashboard() {
                             {(data.films as any[]).length > 0 && (
                                 <>
                                     <h4 className="mb-1.5 mt-4 text-xs font-bold text-[#2E4040]">Película por tipo</h4>
-                                    <table className="w-full text-xs" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                                        <tbody className="divide-y divide-[#C8CDC9]/40 text-[#2E4040]">
-                                            {(data.films as any[]).map((f) => (
-                                                <tr key={f.film}>
-                                                    <td className="py-1">{f.film}</td>
-                                                    <td className="py-1 text-right">{fmtN(f.rolls)} rollos</td>
-                                                    <td className="py-1 text-right font-semibold">{fmtN(f.film_kg, 1)} kg</td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
+                                    <div className="overflow-x-auto">
+                                        <table className="w-full text-xs" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                                            <tbody className="divide-y divide-[#C8CDC9]/40 text-[#2E4040]">
+                                                {(data.films as any[]).map((f) => (
+                                                    <tr key={f.film}>
+                                                        <td className="py-1">{f.film}</td>
+                                                        <td className="py-1 text-right">{fmtN(f.rolls)} rollos</td>
+                                                        <td className="py-1 text-right font-semibold">{fmtN(f.film_kg, 1)} kg</td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
                                 </>
                             )}
                         </section>
@@ -322,19 +326,21 @@ export default function ClientsDashboard() {
                             {(data.inactive as any[]).length === 0 ? (
                                 <p className="py-4 text-center text-xs text-[#949E97]">Todos los clientes compraron.</p>
                             ) : (
-                                <table className="w-full text-xs" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                                    <tbody className="divide-y divide-[#C8CDC9]/40 text-[#2E4040]">
-                                        {(data.inactive as any[]).map((c) => (
-                                            <tr key={c.id}>
-                                                <td className="max-w-[150px] truncate py-1.5 font-semibold">{c.name}</td>
-                                                <td className="py-1.5 text-right text-[#949E97]">{c.last_order}</td>
-                                                <td className="py-1.5 text-right" title="Ventas últimos 12 meses">
-                                                    {fmtShort(c.revenue_12m || 0)}
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
+                                <div className="overflow-x-auto">
+                                    <table className="w-full text-xs" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                                        <tbody className="divide-y divide-[#C8CDC9]/40 text-[#2E4040]">
+                                            {(data.inactive as any[]).map((c) => (
+                                                <tr key={c.id}>
+                                                    <td className="max-w-[150px] truncate py-1.5 font-semibold">{c.name}</td>
+                                                    <td className="py-1.5 text-right text-[#949E97]">{c.last_order}</td>
+                                                    <td className="py-1.5 text-right" title="Ventas últimos 12 meses">
+                                                        {fmtShort(c.revenue_12m || 0)}
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
                             )}
                         </section>
 
@@ -483,24 +489,26 @@ function SalesChart({ series }: { series: { date: string; revenue: number; order
             </div>
             {asTable ? (
                 <div className="max-h-64 overflow-y-auto">
-                    <table className="w-full text-xs" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                        <thead className="sticky top-0 bg-white text-[#949E97]">
-                            <tr className="border-b border-[#C8CDC9]">
-                                <th className="py-1 text-left font-semibold">Periodo</th>
-                                <th className="py-1 text-right font-semibold">Pedidos</th>
-                                <th className="py-1 text-right font-semibold">Ventas</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-[#C8CDC9]/40 text-[#2E4040]">
-                            {rows.map((r) => (
-                                <tr key={r.tip}>
-                                    <td className="py-1">{r.tip}</td>
-                                    <td className="py-1 text-right">{r.orders}</td>
-                                    <td className="py-1 text-right font-semibold">{fmtCOP(r.revenue)}</td>
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-xs" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                            <thead className="sticky top-0 bg-white text-[#949E97]">
+                                <tr className="border-b border-[#C8CDC9]">
+                                    <th className="py-1 text-left font-semibold">Periodo</th>
+                                    <th className="py-1 text-right font-semibold">Pedidos</th>
+                                    <th className="py-1 text-right font-semibold">Ventas</th>
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody className="divide-y divide-[#C8CDC9]/40 text-[#2E4040]">
+                                {rows.map((r) => (
+                                    <tr key={r.tip}>
+                                        <td className="py-1">{r.tip}</td>
+                                        <td className="py-1 text-right">{r.orders}</td>
+                                        <td className="py-1 text-right font-semibold">{fmtCOP(r.revenue)}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             ) : (
                 <div className="relative">

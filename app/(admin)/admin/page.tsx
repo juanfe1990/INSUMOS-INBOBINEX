@@ -511,9 +511,9 @@ export default function AdminPage() {
             {/* MODAL DE CATEGORÍAS (accesible desde cualquier pestaña) */}
             {/* ========================================== */}
             {showCategoryModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2E4040]/60 p-4">
-                    <div className="w-full max-w-md rounded-xl border border-[#C8CDC9] bg-[#FDFDFD] shadow-2xl">
-                        <div className="flex items-center justify-between border-b border-[#C8CDC9] px-6 py-4">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2E4040]/60 p-2 sm:p-4">
+                    <div className="max-h-[calc(100dvh-1rem)] w-full overflow-y-auto sm:max-h-[92vh] max-w-md rounded-xl border border-[#C8CDC9] bg-[#FDFDFD] shadow-2xl">
+                        <div className="flex items-center justify-between border-b border-[#C8CDC9] px-4 sm:px-6 py-4">
                             <h2 className="font-heading text-lg font-bold text-[#2E4040]">
                                 Gestionar Categorías
                             </h2>
@@ -653,9 +653,9 @@ export default function AdminPage() {
             {/* MODAL DE PRODUCTOS                         */}
             {/* ========================================== */}
             {showProductModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2E4040]/60 p-4 pt-20">
+                <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2E4040]/60 p-2 sm:p-4 pt-20">
                     <div className="w-full max-w-lg rounded-xl border border-[#C8CDC9] bg-[#FDFDFD] shadow-2xl my-8">
-                        <div className="flex items-center justify-between border-b border-[#C8CDC9] px-6 py-4">
+                        <div className="flex items-center justify-between border-b border-[#C8CDC9] px-4 sm:px-6 py-4">
                             <h2 className="font-heading text-lg font-bold text-[#2E4040]">
                                 {editingProductId ? 'Editar producto' : 'Nuevo producto'}
                             </h2>
@@ -667,7 +667,7 @@ export default function AdminPage() {
                             </button>
                         </div>
 
-                        <form onSubmit={handleProductSubmit} className="space-y-5 px-6 py-5">
+                        <form onSubmit={handleProductSubmit} className="space-y-5 px-4 sm:px-6 py-5">
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="col-span-2">
                                     <label className="mb-1.5 block text-sm font-semibold text-[#2E4040]">

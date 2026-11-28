@@ -712,70 +712,72 @@ export default function ExpensesPanel() {
                                         <Plus className="h-3 w-3" /> Agregar
                                     </button>
                                 </div>
-                                <table className="w-full text-left text-xs">
-                                    <tbody className="divide-y divide-[#C8CDC9]/40">
-                                        {items.map((t) => (
-                                            <tr key={t.id} className={t.is_active ? '' : 'opacity-50'}>
-                                                <td className="px-4 py-2.5">
-                                                    <div className="font-semibold text-[#2E4040]">{t.name}</div>
-                                                    <div className="text-[10px] text-[#949E97]">
-                                                        {t.payee_name || suppliers.find((s) => s.id === t.supplier_id)?.business_name || 'Sin beneficiario'}
-                                                        {t.notes ? ` · ${t.notes}` : ''}
-                                                    </div>
-                                                </td>
-                                                <td className="px-4 py-2.5">
-                                                    <div className="font-bold text-[#2E4040]">{formatCOP(Number(t.amount))}</div>
-                                                    {t.is_variable && <div className="text-[10px] text-amber-700">valor variable (estimado)</div>}
-                                                    {Number(t.principal_amount) > 0 && (
-                                                        <div className="text-[10px] text-[#949E97]">capital {formatCOP(Number(t.principal_amount))}</div>
-                                                    )}
-                                                </td>
-                                                <td className="px-4 py-2.5 text-[#2E4040]">
-                                                    {FREQUENCY_SHORT[t.frequency]}
-                                                    <div className="text-[10px] text-[#949E97]">
-                                                        {t.frequency === 'quincenal' ? 'días 15 y último' : `día ${t.due_day}`}
-                                                    </div>
-                                                </td>
-                                                <td className="px-4 py-2.5 text-[#949E97]">
-                                                    desde {monthLabel(t.start_date)}
-                                                    {t.end_date && <div>hasta {monthLabel(t.end_date)}</div>}
-                                                    {t.installments_total && <div>{t.installments_total} cuotas</div>}
-                                                </td>
-                                                <td className="px-4 py-2.5">
-                                                    <div className="flex items-center justify-end gap-1">
-                                                        {busyId === t.id ? (
-                                                            <Loader2 className="h-4 w-4 animate-spin text-[#3F8346]" />
-                                                        ) : (
-                                                            <>
-                                                                <button
-                                                                    onClick={() => setTemplateModal({ template: t })}
-                                                                    className="rounded p-1 text-gray-500 hover:bg-gray-100"
-                                                                    title="Editar"
-                                                                >
-                                                                    <Pencil className="h-3.5 w-3.5" />
-                                                                </button>
-                                                                <button
-                                                                    onClick={() => toggleTemplate(t)}
-                                                                    className={`rounded p-1 hover:bg-gray-100 ${t.is_active ? 'text-emerald-600' : 'text-gray-400'}`}
-                                                                    title={t.is_active ? 'Desactivar (pausar)' : 'Activar'}
-                                                                >
-                                                                    <Power className="h-3.5 w-3.5" />
-                                                                </button>
-                                                                <button
-                                                                    onClick={() => deleteTemplate(t)}
-                                                                    className="rounded p-1 text-red-500 hover:bg-red-50"
-                                                                    title="Eliminar"
-                                                                >
-                                                                    <Trash2 className="h-3.5 w-3.5" />
-                                                                </button>
-                                                            </>
+                                <div className="overflow-x-auto">
+                                    <table className="w-full text-left text-xs">
+                                        <tbody className="divide-y divide-[#C8CDC9]/40">
+                                            {items.map((t) => (
+                                                <tr key={t.id} className={t.is_active ? '' : 'opacity-50'}>
+                                                    <td className="px-4 py-2.5">
+                                                        <div className="font-semibold text-[#2E4040]">{t.name}</div>
+                                                        <div className="text-[10px] text-[#949E97]">
+                                                            {t.payee_name || suppliers.find((s) => s.id === t.supplier_id)?.business_name || 'Sin beneficiario'}
+                                                            {t.notes ? ` · ${t.notes}` : ''}
+                                                        </div>
+                                                    </td>
+                                                    <td className="px-4 py-2.5">
+                                                        <div className="font-bold text-[#2E4040]">{formatCOP(Number(t.amount))}</div>
+                                                        {t.is_variable && <div className="text-[10px] text-amber-700">valor variable (estimado)</div>}
+                                                        {Number(t.principal_amount) > 0 && (
+                                                            <div className="text-[10px] text-[#949E97]">capital {formatCOP(Number(t.principal_amount))}</div>
                                                         )}
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
+                                                    </td>
+                                                    <td className="px-4 py-2.5 text-[#2E4040]">
+                                                        {FREQUENCY_SHORT[t.frequency]}
+                                                        <div className="text-[10px] text-[#949E97]">
+                                                            {t.frequency === 'quincenal' ? 'días 15 y último' : `día ${t.due_day}`}
+                                                        </div>
+                                                    </td>
+                                                    <td className="px-4 py-2.5 text-[#949E97]">
+                                                        desde {monthLabel(t.start_date)}
+                                                        {t.end_date && <div>hasta {monthLabel(t.end_date)}</div>}
+                                                        {t.installments_total && <div>{t.installments_total} cuotas</div>}
+                                                    </td>
+                                                    <td className="px-4 py-2.5">
+                                                        <div className="flex items-center justify-end gap-1">
+                                                            {busyId === t.id ? (
+                                                                <Loader2 className="h-4 w-4 animate-spin text-[#3F8346]" />
+                                                            ) : (
+                                                                <>
+                                                                    <button
+                                                                        onClick={() => setTemplateModal({ template: t })}
+                                                                        className="rounded p-1 text-gray-500 hover:bg-gray-100"
+                                                                        title="Editar"
+                                                                    >
+                                                                        <Pencil className="h-3.5 w-3.5" />
+                                                                    </button>
+                                                                    <button
+                                                                        onClick={() => toggleTemplate(t)}
+                                                                        className={`rounded p-1 hover:bg-gray-100 ${t.is_active ? 'text-emerald-600' : 'text-gray-400'}`}
+                                                                        title={t.is_active ? 'Desactivar (pausar)' : 'Activar'}
+                                                                    >
+                                                                        <Power className="h-3.5 w-3.5" />
+                                                                    </button>
+                                                                    <button
+                                                                        onClick={() => deleteTemplate(t)}
+                                                                        className="rounded p-1 text-red-500 hover:bg-red-50"
+                                                                        title="Eliminar"
+                                                                    >
+                                                                        <Trash2 className="h-3.5 w-3.5" />
+                                                                    </button>
+                                                                </>
+                                                            )}
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         ))
                     )}

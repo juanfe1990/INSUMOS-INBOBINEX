@@ -22,9 +22,9 @@ export const KIND_LABEL: Record<WorkerEarningKind, string> = {
 
 function Shell({ title, subtitle, onClose, children, wide }: { title: string; subtitle?: string; onClose: () => void; children: React.ReactNode; wide?: boolean }) {
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2E4040]/60 p-4">
-            <div className={`max-h-[92vh] w-full ${wide ? 'max-w-2xl' : 'max-w-lg'} overflow-y-auto rounded-xl border border-[#C8CDC9] bg-[#FDFDFD] shadow-2xl`}>
-                <div className="flex items-center justify-between border-b border-[#C8CDC9] px-6 py-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2E4040]/60 p-2 sm:p-4">
+            <div className={`max-h-[calc(100dvh-1rem)] sm:max-h-[92vh] w-full ${wide ? 'max-w-2xl' : 'max-w-lg'} overflow-y-auto rounded-xl border border-[#C8CDC9] bg-[#FDFDFD] shadow-2xl`}>
+                <div className="flex items-center justify-between border-b border-[#C8CDC9] px-4 sm:px-6 py-4">
                     <div>
                         <h3 className="font-heading text-base font-bold text-[#2E4040]">{title}</h3>
                         {subtitle && <p className="text-[11px] text-[#949E97]">{subtitle}</p>}
@@ -33,7 +33,7 @@ function Shell({ title, subtitle, onClose, children, wide }: { title: string; su
                         <X className="h-5 w-5" />
                     </button>
                 </div>
-                <div className="px-6 py-5">{children}</div>
+                <div className="px-4 sm:px-6 py-5">{children}</div>
             </div>
         </div>
     );
@@ -386,39 +386,41 @@ export function PayEarningsModal({
     return (
         <Shell title="Pagar mano de obra" subtitle={`${earnings.length} trabajo(s) seleccionados`} onClose={onClose} wide>
             <form onSubmit={submit} className="space-y-4">
-                <table className="w-full text-xs" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                    <thead className="text-[#949E97]">
-                        <tr className="border-b border-[#C8CDC9]">
-                            <th className="py-1.5 text-left font-semibold">Persona</th>
-                            <th className="py-1.5 text-left font-semibold">Periodo</th>
-                            <th className="py-1.5 text-left font-semibold">Cuenta de la persona</th>
-                            <th className="py-1.5 text-right font-semibold">Le corresponde</th>
-                        </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#C8CDC9]/40 text-[#2E4040]">
-                        {byWorker.map((x) => (
-                            <tr key={x.worker?.id}>
-                                <td className="py-1.5 font-semibold">
-                                    {x.worker?.full_name}
-                                    <span className="ml-1 font-normal text-[#949E97]">({x.lines})</span>
-                                </td>
-                                <td className="py-1.5 text-[#949E97]">{x.from === x.to ? x.from : `${x.from} a ${x.to}`}</td>
-                                <td className="py-1.5 text-[#949E97]">
-                                    {[x.worker?.bank_name, x.worker?.bank_account].filter(Boolean).join(' · ') || '—'}
-                                </td>
-                                <td className="py-1.5 text-right font-bold">{formatCOP(x.amount)}</td>
+                <div className="overflow-x-auto">
+                    <table className="w-full text-xs" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                        <thead className="text-[#949E97]">
+                            <tr className="border-b border-[#C8CDC9]">
+                                <th className="py-1.5 text-left font-semibold">Persona</th>
+                                <th className="py-1.5 text-left font-semibold">Periodo</th>
+                                <th className="py-1.5 text-left font-semibold">Cuenta de la persona</th>
+                                <th className="py-1.5 text-right font-semibold">Le corresponde</th>
                             </tr>
-                        ))}
-                    </tbody>
-                    <tfoot>
-                        <tr className="border-t-2 border-[#2E4040]/20">
-                            <td colSpan={3} className="py-1.5 font-bold text-[#2E4040]">
-                                Total a pagar
-                            </td>
-                            <td className="py-1.5 text-right text-sm font-bold text-[#2E4040]">{formatCOP(total)}</td>
-                        </tr>
-                    </tfoot>
-                </table>
+                        </thead>
+                        <tbody className="divide-y divide-[#C8CDC9]/40 text-[#2E4040]">
+                            {byWorker.map((x) => (
+                                <tr key={x.worker?.id}>
+                                    <td className="py-1.5 font-semibold">
+                                        {x.worker?.full_name}
+                                        <span className="ml-1 font-normal text-[#949E97]">({x.lines})</span>
+                                    </td>
+                                    <td className="py-1.5 text-[#949E97]">{x.from === x.to ? x.from : `${x.from} a ${x.to}`}</td>
+                                    <td className="py-1.5 text-[#949E97]">
+                                        {[x.worker?.bank_name, x.worker?.bank_account].filter(Boolean).join(' · ') || '—'}
+                                    </td>
+                                    <td className="py-1.5 text-right font-bold">{formatCOP(x.amount)}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                        <tfoot>
+                            <tr className="border-t-2 border-[#2E4040]/20">
+                                <td colSpan={3} className="py-1.5 font-bold text-[#2E4040]">
+                                    Total a pagar
+                                </td>
+                                <td className="py-1.5 text-right text-sm font-bold text-[#2E4040]">{formatCOP(total)}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
 
                 <div className="grid grid-cols-1 gap-3 rounded-lg border border-[#C8CDC9] bg-slate-50/60 p-3 sm:grid-cols-3">
                     <div className="sm:col-span-3">

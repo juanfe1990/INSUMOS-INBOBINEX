@@ -165,57 +165,59 @@ export default function WorkerSplitEditor({
 
             {value.length > 0 && (
                 <div className="overflow-hidden rounded-md border border-[#C8CDC9] bg-white">
-                    <table className="w-full text-xs" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                        <thead className="bg-[#F5F7F6] text-[10px] text-[#949E97]">
-                            <tr>
-                                <th className="px-2 py-1 text-left font-semibold">Persona</th>
-                                {units !== undefined && <th className="px-2 py-1 text-right font-semibold">Cores</th>}
-                                <th className="px-2 py-1 text-right font-semibold">A pagar</th>
-                                <th className="w-6" />
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-[#C8CDC9]/50">
-                            {value.map((v, i) => {
-                                const w = workers.find((x) => x.id === v.worker_id);
-                                return (
-                                    <tr key={v.worker_id}>
-                                        <td className="px-2 py-1.5">
-                                            <div className="font-semibold text-[#2E4040]">{w?.full_name || 'Persona'}</div>
-                                            {(w?.bank_name || w?.bank_account) && (
-                                                <div className="text-[10px] text-[#949E97]">{[w?.bank_name, w?.bank_account].filter(Boolean).join(' · ')}</div>
-                                            )}
-                                        </td>
-                                        {units !== undefined && <td className="px-2 py-1.5 text-right text-[#949E97]">{units.toLocaleString('es-CO')}</td>}
-                                        <td className="px-2 py-1.5 text-right">
-                                            {custom ? (
-                                                <input
-                                                    type="number"
-                                                    min="0"
-                                                    step="1"
-                                                    value={v.amount}
-                                                    onChange={(e) => onChange(value.map((x) => (x.worker_id === v.worker_id ? { ...x, amount: e.target.value } : x)))}
-                                                    className="w-28 rounded border border-[#C8CDC9] px-2 py-1 text-right text-xs font-semibold focus:border-[#3F8346] focus:outline-none"
-                                                    aria-label={`Valor para ${w?.full_name || 'la persona'}`}
-                                                />
-                                            ) : (
-                                                <span className="font-bold text-[#2E4040]">{fmt(equal[i])}</span>
-                                            )}
-                                        </td>
-                                        <td className="pr-1 text-right">
-                                            <button
-                                                type="button"
-                                                onClick={() => toggle(v.worker_id)}
-                                                className="rounded p-0.5 text-[#949E97] hover:bg-red-50 hover:text-red-600"
-                                                aria-label="Quitar"
-                                            >
-                                                <X className="h-3.5 w-3.5" />
-                                            </button>
-                                        </td>
-                                    </tr>
-                                );
-                            })}
-                        </tbody>
-                    </table>
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-xs" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                            <thead className="bg-[#F5F7F6] text-[10px] text-[#949E97]">
+                                <tr>
+                                    <th className="px-2 py-1 text-left font-semibold">Persona</th>
+                                    {units !== undefined && <th className="px-2 py-1 text-right font-semibold">Cores</th>}
+                                    <th className="px-2 py-1 text-right font-semibold">A pagar</th>
+                                    <th className="w-6" />
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-[#C8CDC9]/50">
+                                {value.map((v, i) => {
+                                    const w = workers.find((x) => x.id === v.worker_id);
+                                    return (
+                                        <tr key={v.worker_id}>
+                                            <td className="px-2 py-1.5">
+                                                <div className="font-semibold text-[#2E4040]">{w?.full_name || 'Persona'}</div>
+                                                {(w?.bank_name || w?.bank_account) && (
+                                                    <div className="text-[10px] text-[#949E97]">{[w?.bank_name, w?.bank_account].filter(Boolean).join(' · ')}</div>
+                                                )}
+                                            </td>
+                                            {units !== undefined && <td className="px-2 py-1.5 text-right text-[#949E97]">{units.toLocaleString('es-CO')}</td>}
+                                            <td className="px-2 py-1.5 text-right">
+                                                {custom ? (
+                                                    <input
+                                                        type="number"
+                                                        min="0"
+                                                        step="1"
+                                                        value={v.amount}
+                                                        onChange={(e) => onChange(value.map((x) => (x.worker_id === v.worker_id ? { ...x, amount: e.target.value } : x)))}
+                                                        className="w-28 rounded border border-[#C8CDC9] px-2 py-1 text-right text-xs font-semibold focus:border-[#3F8346] focus:outline-none"
+                                                        aria-label={`Valor para ${w?.full_name || 'la persona'}`}
+                                                    />
+                                                ) : (
+                                                    <span className="font-bold text-[#2E4040]">{fmt(equal[i])}</span>
+                                                )}
+                                            </td>
+                                            <td className="pr-1 text-right">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => toggle(v.worker_id)}
+                                                    className="rounded p-0.5 text-[#949E97] hover:bg-red-50 hover:text-red-600"
+                                                    aria-label="Quitar"
+                                                >
+                                                    <X className="h-3.5 w-3.5" />
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
                     <div className="flex items-center justify-between border-t border-[#C8CDC9]/60 bg-[#F5F7F6] px-2 py-1.5 text-[11px]">
                         <span className="flex items-center gap-1 text-[#2E4040]">
                             <Users className="h-3.5 w-3.5 text-[#3F8346]" />

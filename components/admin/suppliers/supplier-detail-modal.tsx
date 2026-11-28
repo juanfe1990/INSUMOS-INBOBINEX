@@ -76,9 +76,9 @@ export default function SupplierDetailModal({ supplier, invoices, onClose, onEdi
     const sortedInvoices = [...invoices].sort((a, b) => b.issue_date.localeCompare(a.issue_date));
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2E4040]/60 p-4">
-            <div className="max-h-[94vh] w-full max-w-4xl overflow-y-auto rounded-xl border border-[#C8CDC9] bg-[#FDFDFD] shadow-2xl">
-                <div className="sticky top-0 z-10 flex items-start justify-between border-b border-[#C8CDC9] bg-[#FDFDFD] px-6 py-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2E4040]/60 p-2 sm:p-4">
+            <div className="max-h-[calc(100dvh-1rem)] sm:max-h-[94vh] w-full max-w-4xl overflow-y-auto rounded-xl border border-[#C8CDC9] bg-[#FDFDFD] shadow-2xl">
+                <div className="sticky top-0 z-10 flex items-start justify-between border-b border-[#C8CDC9] bg-[#FDFDFD] px-4 sm:px-6 py-4">
                     <div>
                         <h3 className="font-heading text-lg font-bold text-[#2E4040]">{supplier.business_name}</h3>
                         <p className="text-xs text-[#949E97]">
@@ -107,7 +107,7 @@ export default function SupplierDetailModal({ supplier, invoices, onClose, onEdi
                     </div>
                 </div>
 
-                <div className="space-y-6 px-6 py-5">
+                <div className="space-y-6 px-4 sm:px-6 py-5">
                     {/* KPIs */}
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                         <Kpi label="Compras últimos 12 meses" value={formatCOP(stats.purchased12m)} />

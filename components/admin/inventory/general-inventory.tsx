@@ -642,7 +642,7 @@ export default function GeneralInventory({ categories, items, loading, isAdmin, 
                                 </datalist>
                             </div>
                         </div>
-                        <div className="grid grid-cols-3 gap-3">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                             <div>
                                 <label className={LABEL}>Código / SKU</label>
                                 <input
@@ -932,8 +932,8 @@ export default function GeneralInventory({ categories, items, loading, isAdmin, 
 
 function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-            <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-2 sm:p-4 backdrop-blur-sm">
+            <div className="max-h-[calc(100dvh-1rem)] sm:max-h-[92vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-4 sm:p-6 shadow-xl">
                 <div className="mb-4 flex items-center justify-between border-b border-[#C8CDC9] pb-3">
                     <h3 className="font-heading text-base font-bold text-[#2E4040]">{title}</h3>
                     <button onClick={onClose} className="rounded-lg p-1 text-gray-400 hover:bg-gray-100">

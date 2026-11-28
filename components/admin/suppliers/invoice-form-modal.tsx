@@ -224,9 +224,9 @@ export default function InvoiceFormModal({
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2E4040]/60 p-4">
-            <div className="max-h-[94vh] w-full max-w-4xl overflow-y-auto rounded-xl border border-[#C8CDC9] bg-[#FDFDFD] shadow-2xl">
-                <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#C8CDC9] bg-[#FDFDFD] px-6 py-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2E4040]/60 p-2 sm:p-4">
+            <div className="max-h-[calc(100dvh-1rem)] sm:max-h-[94vh] w-full max-w-4xl overflow-y-auto rounded-xl border border-[#C8CDC9] bg-[#FDFDFD] shadow-2xl">
+                <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#C8CDC9] bg-[#FDFDFD] px-4 sm:px-6 py-4">
                     <div>
                         <h3 className="font-heading text-lg font-bold text-[#2E4040]">Registrar factura de compra</h3>
                         <p className="text-[11px] text-[#949E97]">
@@ -243,7 +243,7 @@ export default function InvoiceFormModal({
                         Primero registra un proveedor activo en la pestaña &quot;Proveedores&quot;.
                     </div>
                 ) : (
-                    <form onSubmit={handleSubmit} className="space-y-5 px-6 py-5">
+                    <form onSubmit={handleSubmit} className="space-y-5 px-4 sm:px-6 py-5">
                         {/* Cabecera */}
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
                             <div className="sm:col-span-5">
@@ -313,9 +313,9 @@ export default function InvoiceFormModal({
 
                         {/* Líneas */}
                         <div className="rounded-lg border border-[#C8CDC9]">
-                            <div className="flex items-center justify-between border-b border-[#C8CDC9] bg-[#F8F9FA] px-3 py-2">
+                            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#C8CDC9] bg-[#F8F9FA] px-3 py-2">
                                 <span className="text-xs font-bold text-[#2E4040]">Detalle de la factura</span>
-                                <div className="flex gap-1.5">
+                                <div className="flex flex-wrap gap-1.5">
                                     {(['bobina', 'core', 'insumo', 'otro'] as PurchaseItemType[]).map((t) => (
                                         <button
                                             key={t}

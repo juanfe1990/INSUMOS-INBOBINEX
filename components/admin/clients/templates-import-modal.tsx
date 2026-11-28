@@ -50,16 +50,16 @@ export default function TemplatesImportModal({
     const ok = result && result.errors.length === 0 && result.data.length > 0;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2E4040]/60 p-4">
-            <div className="flex max-h-[92vh] w-full max-w-2xl flex-col rounded-xl border border-[#C8CDC9] bg-[#FDFDFD] shadow-2xl">
-                <div className="flex items-center justify-between border-b border-[#C8CDC9] px-6 py-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2E4040]/60 p-2 sm:p-4">
+            <div className="flex max-h-[calc(100dvh-1rem)] sm:max-h-[92vh] w-full max-w-2xl flex-col rounded-xl border border-[#C8CDC9] bg-[#FDFDFD] shadow-2xl">
+                <div className="flex items-center justify-between border-b border-[#C8CDC9] px-4 sm:px-6 py-4">
                     <h3 className="font-heading text-base font-bold text-[#2E4040]">Importar pedidos habituales</h3>
                     <button onClick={onClose} className="rounded-md p-1 text-[#949E97] hover:bg-[#C8CDC9]/30">
                         <X className="h-5 w-5" />
                     </button>
                 </div>
 
-                <div className="space-y-4 overflow-y-auto px-6 py-5 text-xs text-[#2E4040]">
+                <div className="space-y-4 overflow-y-auto px-4 sm:px-6 py-5 text-xs text-[#2E4040]">
                     <div className="rounded-lg border border-[#C8CDC9] bg-slate-50 p-3">
                         <p className="mb-1 font-semibold">Cómo funciona</p>
                         <ol className="list-decimal space-y-0.5 pl-4 text-[11px]">
@@ -101,26 +101,28 @@ export default function TemplatesImportModal({
                                 </p>
                             )}
                             {result.data.length > 0 && (
-                                <table className="w-full text-[11px]" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                                    <thead className="text-[#949E97]">
-                                        <tr className="border-b border-[#C8CDC9]">
-                                            <th className="py-1 text-left font-semibold">Cliente</th>
-                                            <th className="py-1 text-right font-semibold">Frecuencia</th>
-                                            <th className="py-1 text-right font-semibold">Rollos</th>
-                                            <th className="py-1 text-right font-semibold">Productos</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-[#C8CDC9]/40">
-                                        {result.data.map((d) => (
-                                            <tr key={d.client_id}>
-                                                <td className="py-1">{d.client_name}</td>
-                                                <td className="py-1 text-right">{d.reorder_days ? `${d.reorder_days} días` : '—'}</td>
-                                                <td className="py-1 text-right">{d.lines.filter((l) => l.kind === 'stretch').length}</td>
-                                                <td className="py-1 text-right">{d.lines.filter((l) => l.kind !== 'stretch').length}</td>
+                                <div className="overflow-x-auto">
+                                    <table className="w-full text-[11px]" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                                        <thead className="text-[#949E97]">
+                                            <tr className="border-b border-[#C8CDC9]">
+                                                <th className="py-1 text-left font-semibold">Cliente</th>
+                                                <th className="py-1 text-right font-semibold">Frecuencia</th>
+                                                <th className="py-1 text-right font-semibold">Rollos</th>
+                                                <th className="py-1 text-right font-semibold">Productos</th>
                                             </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
+                                        </thead>
+                                        <tbody className="divide-y divide-[#C8CDC9]/40">
+                                            {result.data.map((d) => (
+                                                <tr key={d.client_id}>
+                                                    <td className="py-1">{d.client_name}</td>
+                                                    <td className="py-1 text-right">{d.reorder_days ? `${d.reorder_days} días` : '—'}</td>
+                                                    <td className="py-1 text-right">{d.lines.filter((l) => l.kind === 'stretch').length}</td>
+                                                    <td className="py-1 text-right">{d.lines.filter((l) => l.kind !== 'stretch').length}</td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
                             )}
                             <p className="text-[11px] text-amber-700">
                                 Al aplicar se reemplaza el pedido habitual (y la frecuencia, si viene) de los clientes del archivo. Los demás no cambian.
@@ -129,7 +131,7 @@ export default function TemplatesImportModal({
                     )}
                 </div>
 
-                <div className="flex justify-end gap-2 border-t border-[#C8CDC9] px-6 py-3">
+                <div className="flex justify-end gap-2 border-t border-[#C8CDC9] px-4 sm:px-6 py-3">
                     <button
                         onClick={onClose}
                         className="rounded-md border border-[#C8CDC9] px-4 py-2 text-xs font-semibold text-[#2E4040] hover:bg-[#C8CDC9]/20"

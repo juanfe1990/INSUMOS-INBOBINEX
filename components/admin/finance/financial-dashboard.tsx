@@ -438,31 +438,33 @@ export default function FinancialDashboard() {
                 {/* P&G resumido: mes actual vs anterior */}
                 <section className="rounded-xl border border-[#C8CDC9]/60 bg-white p-5 shadow-sm">
                     <h3 className="mb-3 text-sm font-bold text-[#2E4040]">Resultados: periodo vs. periodo anterior</h3>
-                    <table className="w-full text-xs">
-                        <thead className="text-[#949E97]">
-                            <tr className="border-b border-[#C8CDC9]">
-                                <th className="py-1.5 text-left font-semibold">Concepto</th>
-                                <th className="py-1.5 text-right font-semibold">Periodo</th>
-                                <th className="py-1.5 text-right font-semibold" title={`${data.period.prev_from} a ${data.period.prev_to}`}>Periodo anterior</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-[#C8CDC9]/40 text-[#2E4040]" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                            {[
-                                ['Ventas', 'revenue'],
-                                ['Costo de ventas', 'cost_sales'],
-                                ['Utilidad bruta', 'gross_profit'],
-                                ['Gastos operacionales', 'opex_total'],
-                                ['Utilidad operacional', 'operating_profit'],
-                                ['Utilidad neta (después de renta)', 'net_profit'],
-                            ].map(([label, key]) => (
-                                <tr key={key} className={key.includes('profit') ? 'font-bold' : ''}>
-                                    <td className="py-1.5">{label}</td>
-                                    <td className="py-1.5 text-right">{formatCOP(n(pm[key]))}</td>
-                                    <td className="py-1.5 text-right text-[#949E97]">{formatCOP(n(pp[key]))}</td>
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-xs">
+                            <thead className="text-[#949E97]">
+                                <tr className="border-b border-[#C8CDC9]">
+                                    <th className="py-1.5 text-left font-semibold">Concepto</th>
+                                    <th className="py-1.5 text-right font-semibold">Periodo</th>
+                                    <th className="py-1.5 text-right font-semibold" title={`${data.period.prev_from} a ${data.period.prev_to}`}>Periodo anterior</th>
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody className="divide-y divide-[#C8CDC9]/40 text-[#2E4040]" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                                {[
+                                    ['Ventas', 'revenue'],
+                                    ['Costo de ventas', 'cost_sales'],
+                                    ['Utilidad bruta', 'gross_profit'],
+                                    ['Gastos operacionales', 'opex_total'],
+                                    ['Utilidad operacional', 'operating_profit'],
+                                    ['Utilidad neta (después de renta)', 'net_profit'],
+                                ].map(([label, key]) => (
+                                    <tr key={key} className={key.includes('profit') ? 'font-bold' : ''}>
+                                        <td className="py-1.5">{label}</td>
+                                        <td className="py-1.5 text-right">{formatCOP(n(pm[key]))}</td>
+                                        <td className="py-1.5 text-right text-[#949E97]">{formatCOP(n(pp[key]))}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
                 </section>
 
                 {/* Composición del inventario: barras de un solo tono + valores en texto */}
@@ -485,21 +487,23 @@ export default function FinancialDashboard() {
                         ))}
                     </div>
                     <h3 className="mb-2 mt-5 text-sm font-bold text-[#2E4040]">Saldos por cuenta{data.period.is_today ? '' : ` al ${formatDate(data.period.to)}`}</h3>
-                    <table className="w-full text-xs" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                        <tbody className="divide-y divide-[#C8CDC9]/40">
-                            {(data.cash.accounts as any[]).map((a) => (
-                                <tr key={a.name}>
-                                    <td className="py-1.5 text-[#2E4040]">
-                                        <span className="mr-1.5 inline-block h-2 w-2 rounded-full" style={{ backgroundColor: a.color }} />
-                                        {a.name}
-                                    </td>
-                                    <td className={`py-1.5 text-right font-semibold ${n(a.balance) < 0 ? 'text-red-700' : 'text-[#2E4040]'}`}>
-                                        {formatCOP(n(a.balance))}
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-xs" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                            <tbody className="divide-y divide-[#C8CDC9]/40">
+                                {(data.cash.accounts as any[]).map((a) => (
+                                    <tr key={a.name}>
+                                        <td className="py-1.5 text-[#2E4040]">
+                                            <span className="mr-1.5 inline-block h-2 w-2 rounded-full" style={{ backgroundColor: a.color }} />
+                                            {a.name}
+                                        </td>
+                                        <td className={`py-1.5 text-right font-semibold ${n(a.balance) < 0 ? 'text-red-700' : 'text-[#2E4040]'}`}>
+                                            {formatCOP(n(a.balance))}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
                 </section>
             </div>
         </div>

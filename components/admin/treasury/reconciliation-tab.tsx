@@ -309,54 +309,56 @@ export default function ReconciliationTab({ accounts, onChanged }: { accounts: T
                                 <Loader2 className="h-6 w-6 animate-spin text-[#3F8346]" />
                             </div>
                         ) : (
-                            <table className="w-full text-left text-xs">
-                                <thead className="text-[#2E4040]">
-                                    <tr className="border-b border-[#C8CDC9]/60">
-                                        <th className="w-10 px-3 py-2">Está</th>
-                                        <th className="px-3 py-2">Fecha</th>
-                                        <th className="px-3 py-2">Movimiento</th>
-                                        <th className="px-3 py-2 text-right">Valor</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-[#C8CDC9]/40">
-                                    {pending.length === 0 ? (
-                                        <tr>
-                                            <td colSpan={4} className="px-3 py-10 text-center text-[#949E97]">
-                                                No hay movimientos pendientes de conciliar.
-                                            </td>
+                            <div className="overflow-x-auto">
+                                <table className="w-full text-left text-xs">
+                                    <thead className="text-[#2E4040]">
+                                        <tr className="border-b border-[#C8CDC9]/60">
+                                            <th className="w-10 px-3 py-2">Está</th>
+                                            <th className="px-3 py-2">Fecha</th>
+                                            <th className="px-3 py-2">Movimiento</th>
+                                            <th className="px-3 py-2 text-right">Valor</th>
                                         </tr>
-                                    ) : (
-                                        pending.map((m) => (
-                                            <tr
-                                                key={m.id}
-                                                onClick={() => toggle(m.id)}
-                                                className={`cursor-pointer hover:bg-[#F9FBFA] ${selected.has(m.id) ? '' : 'bg-amber-50/50'}`}
-                                            >
-                                                <td className="px-3 py-2">
-                                                    <input type="checkbox" checked={selected.has(m.id)} readOnly className="accent-[#3F8346]" />
-                                                </td>
-                                                <td className="whitespace-nowrap px-3 py-2">{formatDate(m.movement_date)}</td>
-                                                <td className="px-3 py-2">
-                                                    <div className="font-semibold text-[#2E4040]">{m.description}</div>
-                                                    <div className="text-[10px] text-[#949E97]">
-                                                        {MOVEMENT_LABELS[m.movement_type]}
-                                                        {m.third_party ? ` · ${m.third_party}` : ''}
-                                                        {m.reference ? ` · Ref. ${m.reference}` : ''}
-                                                    </div>
-                                                </td>
-                                                <td
-                                                    className={`px-3 py-2 text-right font-semibold ${
-                                                        m.direction === 'ingreso' ? 'text-emerald-700' : 'text-[#2E4040]'
-                                                    }`}
-                                                >
-                                                    {m.direction === 'ingreso' ? '+' : '−'}
-                                                    {formatCOP(Number(m.amount))}
+                                    </thead>
+                                    <tbody className="divide-y divide-[#C8CDC9]/40">
+                                        {pending.length === 0 ? (
+                                            <tr>
+                                                <td colSpan={4} className="px-3 py-10 text-center text-[#949E97]">
+                                                    No hay movimientos pendientes de conciliar.
                                                 </td>
                                             </tr>
-                                        ))
-                                    )}
-                                </tbody>
-                            </table>
+                                        ) : (
+                                            pending.map((m) => (
+                                                <tr
+                                                    key={m.id}
+                                                    onClick={() => toggle(m.id)}
+                                                    className={`cursor-pointer hover:bg-[#F9FBFA] ${selected.has(m.id) ? '' : 'bg-amber-50/50'}`}
+                                                >
+                                                    <td className="px-3 py-2">
+                                                        <input type="checkbox" checked={selected.has(m.id)} readOnly className="accent-[#3F8346]" />
+                                                    </td>
+                                                    <td className="whitespace-nowrap px-3 py-2">{formatDate(m.movement_date)}</td>
+                                                    <td className="px-3 py-2">
+                                                        <div className="font-semibold text-[#2E4040]">{m.description}</div>
+                                                        <div className="text-[10px] text-[#949E97]">
+                                                            {MOVEMENT_LABELS[m.movement_type]}
+                                                            {m.third_party ? ` · ${m.third_party}` : ''}
+                                                            {m.reference ? ` · Ref. ${m.reference}` : ''}
+                                                        </div>
+                                                    </td>
+                                                    <td
+                                                        className={`px-3 py-2 text-right font-semibold ${
+                                                            m.direction === 'ingreso' ? 'text-emerald-700' : 'text-[#2E4040]'
+                                                        }`}
+                                                    >
+                                                        {m.direction === 'ingreso' ? '+' : '−'}
+                                                        {formatCOP(Number(m.amount))}
+                                                    </td>
+                                                </tr>
+                                            ))
+                                        )}
+                                    </tbody>
+                                </table>
+                            </div>
                         )}
                     </div>
                     {inTransit.length > 0 && (

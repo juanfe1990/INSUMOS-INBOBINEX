@@ -384,8 +384,8 @@ export default function ClientsPanel() {
 
             {/* Modal de Alta de Cliente */}
             {showModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-                    <div className="w-full max-w-lg rounded-xl bg-[#FDFDFD] p-6 shadow-xl">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-2 sm:p-4">
+                    <div className="max-h-[calc(100dvh-1rem)] w-full overflow-y-auto sm:max-h-[92vh] max-w-lg rounded-xl bg-[#FDFDFD] p-4 sm:p-6 shadow-xl">
                         <h3 className="text-lg font-bold text-[#2E4040]">
                             {editingClient ? 'Editar Cliente' : 'Registrar Nuevo Cliente'}
                         </h3>
@@ -460,8 +460,8 @@ export default function ClientsPanel() {
                                 />
                             </div>
 
-                            <div className="grid grid-cols-3 gap-3">
-                                <div className="col-span-2">
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                                <div className="sm:col-span-2">
                                     <label className="block text-xs font-semibold text-[#2E4040]">
                                         Dirección de Entrega *
                                     </label>

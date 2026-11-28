@@ -280,26 +280,28 @@ export default function WastePanel({ rawMaterials, cores, coreMaterials, invItem
                     </section>
                     <section className="rounded-xl border border-[#C8CDC9] bg-white p-4 shadow-sm">
                         <h3 className="mb-2 text-sm font-bold text-[#2E4040]">Productos con más desperdicio</h3>
-                        <table className="w-full text-xs" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                            <thead className="text-[#949E97]">
-                                <tr className="border-b border-[#C8CDC9]">
-                                    <th className="py-1 text-left font-semibold">Producto</th>
-                                    <th className="py-1 text-right font-semibold">Cantidad</th>
-                                    <th className="py-1 text-right font-semibold">Costo</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-[#C8CDC9]/40 text-[#2E4040]">
-                                {stats.items.map(([name, it]) => (
-                                    <tr key={name}>
-                                        <td className="py-1.5">{name}</td>
-                                        <td className="py-1.5 text-right">
-                                            {fmtQty(it.qty)} {it.unit}
-                                        </td>
-                                        <td className="py-1.5 text-right font-semibold">{formatCOP(it.cost)}</td>
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-xs" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                                <thead className="text-[#949E97]">
+                                    <tr className="border-b border-[#C8CDC9]">
+                                        <th className="py-1 text-left font-semibold">Producto</th>
+                                        <th className="py-1 text-right font-semibold">Cantidad</th>
+                                        <th className="py-1 text-right font-semibold">Costo</th>
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody className="divide-y divide-[#C8CDC9]/40 text-[#2E4040]">
+                                    {stats.items.map(([name, it]) => (
+                                        <tr key={name}>
+                                            <td className="py-1.5">{name}</td>
+                                            <td className="py-1.5 text-right">
+                                                {fmtQty(it.qty)} {it.unit}
+                                            </td>
+                                            <td className="py-1.5 text-right font-semibold">{formatCOP(it.cost)}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
                     </section>
                 </div>
             )}
@@ -317,77 +319,79 @@ export default function WastePanel({ rawMaterials, cores, coreMaterials, invItem
                         <p className="text-[11px] text-[#949E97]">Registra refiles, arranques, rollos defectuosos o daños.</p>
                     </div>
                 ) : (
-                    <table className="w-full text-xs">
-                        <thead className="bg-slate-50 text-[#949E97]">
-                            <tr className="border-b border-[#C8CDC9]">
-                                <th className="px-3 py-2 text-left font-semibold">Fecha</th>
-                                <th className="px-3 py-2 text-left font-semibold">Producto</th>
-                                <th className="px-3 py-2 text-right font-semibold">Cantidad</th>
-                                <th className="px-3 py-2 text-left font-semibold">Causa</th>
-                                <th className="px-3 py-2 text-left font-semibold">Pedido</th>
-                                <th className="px-3 py-2 text-right font-semibold">Costo</th>
-                                <th className="px-3 py-2 text-left font-semibold">Registró</th>
-                                <th className="px-3 py-2" />
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-[#C8CDC9]/50 text-[#2E4040]" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                            {visible.map((r) => {
-                                const annulled = r.status === 'anulado';
-                                return (
-                                    <tr key={r.id} className={annulled ? 'bg-slate-50 text-[#949E97]' : 'hover:bg-[#F9FBFA]'}>
-                                        <td className="whitespace-nowrap px-3 py-2">{r.waste_date}</td>
-                                        <td className="px-3 py-2">
-                                            <div className={`font-semibold ${annulled ? 'line-through' : ''}`}>{r.item_name}</div>
-                                            <div className="text-[10px] text-[#949E97]">{WASTE_KIND_LABEL[r.kind]}</div>
-                                        </td>
-                                        <td className="whitespace-nowrap px-3 py-2 text-right font-bold">
-                                            {fmtQty(r.quantity)} {r.unit}
-                                        </td>
-                                        <td className="px-3 py-2">
-                                            {WASTE_REASON_LABEL[r.reason] || r.reason}
-                                            {r.notes && <div className="max-w-[220px] truncate text-[10px] text-[#949E97]">{r.notes}</div>}
-                                        </td>
-                                        <td className="px-3 py-2">
-                                            {r.order ? (
-                                                <span>
-                                                    #{r.order.order_number}
-                                                    {r.order.client?.business_name && (
-                                                        <span className="block max-w-[140px] truncate text-[10px] text-[#949E97]">
-                                                            {r.order.client.business_name}
-                                                        </span>
-                                                    )}
-                                                </span>
-                                            ) : (
-                                                '—'
-                                            )}
-                                        </td>
-                                        <td className="px-3 py-2 text-right font-semibold">{formatCOP(Number(r.total_cost))}</td>
-                                        <td className="px-3 py-2">{r.creator?.full_name || '—'}</td>
-                                        <td className="px-3 py-2 text-right">
-                                            {annulled ? (
-                                                <span
-                                                    className="inline-flex items-center gap-1 rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-semibold text-slate-700"
-                                                    title={r.annul_reason || ''}
-                                                >
-                                                    <Ban className="h-3 w-3" /> Anulado
-                                                </span>
-                                            ) : (
-                                                isAdmin && (
-                                                    <button
-                                                        onClick={() => setAnnulTarget(r)}
-                                                        className="rounded-md border border-[#C8CDC9] px-2 py-1 text-[11px] font-semibold text-[#2E4040] hover:border-red-300 hover:bg-red-50 hover:text-red-700"
-                                                        title="Anular: devuelve el stock y revierte el costo"
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-xs">
+                            <thead className="bg-slate-50 text-[#949E97]">
+                                <tr className="border-b border-[#C8CDC9]">
+                                    <th className="px-3 py-2 text-left font-semibold">Fecha</th>
+                                    <th className="px-3 py-2 text-left font-semibold">Producto</th>
+                                    <th className="px-3 py-2 text-right font-semibold">Cantidad</th>
+                                    <th className="px-3 py-2 text-left font-semibold">Causa</th>
+                                    <th className="px-3 py-2 text-left font-semibold">Pedido</th>
+                                    <th className="px-3 py-2 text-right font-semibold">Costo</th>
+                                    <th className="px-3 py-2 text-left font-semibold">Registró</th>
+                                    <th className="px-3 py-2" />
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-[#C8CDC9]/50 text-[#2E4040]" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                                {visible.map((r) => {
+                                    const annulled = r.status === 'anulado';
+                                    return (
+                                        <tr key={r.id} className={annulled ? 'bg-slate-50 text-[#949E97]' : 'hover:bg-[#F9FBFA]'}>
+                                            <td className="whitespace-nowrap px-3 py-2">{r.waste_date}</td>
+                                            <td className="px-3 py-2">
+                                                <div className={`font-semibold ${annulled ? 'line-through' : ''}`}>{r.item_name}</div>
+                                                <div className="text-[10px] text-[#949E97]">{WASTE_KIND_LABEL[r.kind]}</div>
+                                            </td>
+                                            <td className="whitespace-nowrap px-3 py-2 text-right font-bold">
+                                                {fmtQty(r.quantity)} {r.unit}
+                                            </td>
+                                            <td className="px-3 py-2">
+                                                {WASTE_REASON_LABEL[r.reason] || r.reason}
+                                                {r.notes && <div className="max-w-[220px] truncate text-[10px] text-[#949E97]">{r.notes}</div>}
+                                            </td>
+                                            <td className="px-3 py-2">
+                                                {r.order ? (
+                                                    <span>
+                                                        #{r.order.order_number}
+                                                        {r.order.client?.business_name && (
+                                                            <span className="block max-w-[140px] truncate text-[10px] text-[#949E97]">
+                                                                {r.order.client.business_name}
+                                                            </span>
+                                                        )}
+                                                    </span>
+                                                ) : (
+                                                    '—'
+                                                )}
+                                            </td>
+                                            <td className="px-3 py-2 text-right font-semibold">{formatCOP(Number(r.total_cost))}</td>
+                                            <td className="px-3 py-2">{r.creator?.full_name || '—'}</td>
+                                            <td className="px-3 py-2 text-right">
+                                                {annulled ? (
+                                                    <span
+                                                        className="inline-flex items-center gap-1 rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-semibold text-slate-700"
+                                                        title={r.annul_reason || ''}
                                                     >
-                                                        Anular
-                                                    </button>
-                                                )
-                                            )}
-                                        </td>
-                                    </tr>
-                                );
-                            })}
-                        </tbody>
-                    </table>
+                                                        <Ban className="h-3 w-3" /> Anulado
+                                                    </span>
+                                                ) : (
+                                                    isAdmin && (
+                                                        <button
+                                                            onClick={() => setAnnulTarget(r)}
+                                                            className="rounded-md border border-[#C8CDC9] px-2 py-1 text-[11px] font-semibold text-[#2E4040] hover:border-red-300 hover:bg-red-50 hover:text-red-700"
+                                                            title="Anular: devuelve el stock y revierte el costo"
+                                                        >
+                                                            Anular
+                                                        </button>
+                                                    )
+                                                )}
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
                 )}
             </div>
 
@@ -547,9 +551,9 @@ export function WasteFormModal({
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2E4040]/60 p-4">
-            <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-xl border border-[#C8CDC9] bg-[#FDFDFD] shadow-2xl">
-                <div className="flex items-center justify-between border-b border-[#C8CDC9] px-6 py-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2E4040]/60 p-2 sm:p-4">
+            <div className="max-h-[calc(100dvh-1rem)] sm:max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-xl border border-[#C8CDC9] bg-[#FDFDFD] shadow-2xl">
+                <div className="flex items-center justify-between border-b border-[#C8CDC9] px-4 sm:px-6 py-4">
                     <div>
                         <h3 className="font-heading text-base font-bold text-[#2E4040]">Registrar desperdicio</h3>
                         <p className="text-[11px] text-[#949E97]">Descuenta el stock, queda en el Kardex y en el P&amp;G como merma.</p>
@@ -558,7 +562,7 @@ export function WasteFormModal({
                         <X className="h-5 w-5" />
                     </button>
                 </div>
-                <form onSubmit={submit} className="space-y-3 px-6 py-5">
+                <form onSubmit={submit} className="space-y-3 px-4 sm:px-6 py-5">
                     <div>
                         <span className={LABEL}>Qué se desperdició</span>
                         <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
@@ -684,8 +688,8 @@ function AnnulModal({ record, onClose, onDone }: { record: WasteRecord; onClose:
         onDone();
     };
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2E4040]/60 p-4">
-            <form onSubmit={submit} className="w-full max-w-md space-y-3 rounded-xl border border-[#C8CDC9] bg-[#FDFDFD] p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2E4040]/60 p-2 sm:p-4">
+            <form onSubmit={submit} className="max-h-[calc(100dvh-1rem)] w-full overflow-y-auto sm:max-h-[92vh] max-w-md space-y-3 rounded-xl border border-[#C8CDC9] bg-[#FDFDFD] p-4 sm:p-6 shadow-2xl">
                 <h3 className="font-heading text-base font-bold text-[#2E4040]">Anular desperdicio</h3>
                 <p className="text-xs text-[#2E4040]">
                     {fmtQty(record.quantity)} {record.unit} de <b>{record.item_name}</b> ({formatCOP(Number(record.total_cost))}). Se devuelve

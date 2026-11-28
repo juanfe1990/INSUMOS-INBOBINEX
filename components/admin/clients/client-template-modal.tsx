@@ -103,9 +103,9 @@ export default function ClientTemplateModal({
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2E4040]/60 p-4">
-            <div className="flex max-h-[92vh] w-full max-w-3xl flex-col rounded-xl border border-[#C8CDC9] bg-[#FDFDFD] shadow-2xl">
-                <div className="flex items-center justify-between border-b border-[#C8CDC9] px-6 py-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2E4040]/60 p-2 sm:p-4">
+            <div className="flex max-h-[calc(100dvh-1rem)] sm:max-h-[92vh] w-full max-w-3xl flex-col rounded-xl border border-[#C8CDC9] bg-[#FDFDFD] shadow-2xl">
+                <div className="flex items-center justify-between border-b border-[#C8CDC9] px-4 sm:px-6 py-4">
                     <div>
                         <h3 className="flex items-center gap-1.5 font-heading text-base font-bold text-[#2E4040]">
                             <Repeat className="h-4 w-4 text-[#3F8346]" />
@@ -125,7 +125,7 @@ export default function ClientTemplateModal({
                         <Loader2 className="h-6 w-6 animate-spin text-[#3F8346]" />
                     </div>
                 ) : (
-                    <div className="space-y-4 overflow-y-auto px-6 py-5">
+                    <div className="space-y-4 overflow-y-auto px-4 sm:px-6 py-5">
                         <div className="max-w-xs">
                             <label className={LABEL}>Pide cada (días)</label>
                             <input
@@ -169,7 +169,7 @@ export default function ClientTemplateModal({
                     </div>
                 )}
 
-                <div className="flex items-center justify-between gap-3 border-t border-[#C8CDC9] px-6 py-3">
+                <div className="flex items-center justify-between gap-3 border-t border-[#C8CDC9] px-4 sm:px-6 py-3">
                     <span className="text-xs text-[#2E4040]">
                         Valor del pedido habitual (antes de IVA):{' '}
                         <b>{fmtCOP(stretchAnalysis.subtotal + productChecks.total)}</b>

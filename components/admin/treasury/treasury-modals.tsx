@@ -10,9 +10,9 @@ import { ACCOUNT_TYPE_LABELS, DEFAULT_PUC, uploadSupport } from './utils';
 
 function Shell({ title, subtitle, onClose, children }: { title: string; subtitle?: string; onClose: () => void; children: React.ReactNode }) {
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2E4040]/60 p-4">
-            <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-xl border border-[#C8CDC9] bg-[#FDFDFD] shadow-2xl">
-                <div className="flex items-start justify-between border-b border-[#C8CDC9] px-6 py-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2E4040]/60 p-2 sm:p-4">
+            <div className="max-h-[calc(100dvh-1rem)] sm:max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-xl border border-[#C8CDC9] bg-[#FDFDFD] shadow-2xl">
+                <div className="flex items-start justify-between border-b border-[#C8CDC9] px-4 sm:px-6 py-4">
                     <div>
                         <h3 className="font-heading text-base font-bold text-[#2E4040]">{title}</h3>
                         {subtitle && <p className="text-[11px] text-[#949E97]">{subtitle}</p>}
@@ -21,7 +21,7 @@ function Shell({ title, subtitle, onClose, children }: { title: string; subtitle
                         <X className="h-5 w-5" />
                     </button>
                 </div>
-                <div className="px-6 py-5">{children}</div>
+                <div className="px-4 sm:px-6 py-5">{children}</div>
             </div>
         </div>
     );
@@ -137,7 +137,7 @@ export function AccountModal({ account, onClose, onSaved }: { account: TreasuryA
                     </div>
                 </div>
                 {f.account_type === 'banco' && (
-                    <div className="grid grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                         <div>
                             <label className={LABEL}>Banco</label>
                             <input value={f.bank_name} onChange={(e) => set({ bank_name: e.target.value })} className={INPUT} />
@@ -175,7 +175,7 @@ export function AccountModal({ account, onClose, onSaved }: { account: TreasuryA
                         </p>
                     </div>
                 )}
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                     <div>
                         <label className={LABEL}>Saldo inicial ($)</label>
                         <input

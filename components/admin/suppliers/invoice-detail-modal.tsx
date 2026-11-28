@@ -122,10 +122,10 @@ export default function InvoiceDetailModal({ invoice, onClose, onChanged }: Prop
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2E4040]/60 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2E4040]/60 p-2 sm:p-4">
             {confirmDialog}
-            <div className="max-h-[94vh] w-full max-w-3xl overflow-y-auto rounded-xl border border-[#C8CDC9] bg-[#FDFDFD] shadow-2xl">
-                <div className="sticky top-0 z-10 flex items-start justify-between border-b border-[#C8CDC9] bg-[#FDFDFD] px-6 py-4">
+            <div className="max-h-[calc(100dvh-1rem)] sm:max-h-[94vh] w-full max-w-3xl overflow-y-auto rounded-xl border border-[#C8CDC9] bg-[#FDFDFD] shadow-2xl">
+                <div className="sticky top-0 z-10 flex items-start justify-between border-b border-[#C8CDC9] bg-[#FDFDFD] px-4 sm:px-6 py-4">
                     <div>
                         <div className="flex items-center gap-2">
                             <h3 className="font-heading text-lg font-bold text-[#2E4040]">
@@ -145,7 +145,7 @@ export default function InvoiceDetailModal({ invoice, onClose, onChanged }: Prop
                     </button>
                 </div>
 
-                <div className="space-y-5 px-6 py-5">
+                <div className="space-y-5 px-4 sm:px-6 py-5">
                     {/* Resumen */}
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                         {[
@@ -181,50 +181,52 @@ export default function InvoiceDetailModal({ invoice, onClose, onChanged }: Prop
 
                     {/* Items */}
                     <div className="overflow-hidden rounded-lg border border-[#C8CDC9]">
-                        <table className="w-full text-left text-xs">
-                            <thead className="bg-[#F8F9FA] text-[#2E4040]">
-                                <tr>
-                                    <th className="px-3 py-2 font-semibold">Ítem</th>
-                                    <th className="px-3 py-2 font-semibold">Tipo</th>
-                                    <th className="px-3 py-2 text-right font-semibold">Cantidad</th>
-                                    <th className="px-3 py-2 text-right font-semibold">Costo unit.</th>
-                                    <th className="px-3 py-2 text-right font-semibold">Subtotal</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-[#C8CDC9]/50">
-                                {items.map((it) => (
-                                    <tr key={it.id}>
-                                        <td className="px-3 py-2 font-medium text-[#2E4040]">{it.description}</td>
-                                        <td className="px-3 py-2 text-[#949E97]">{ITEM_TYPE_LABELS[it.item_type]}</td>
-                                        <td className="px-3 py-2 text-right">
-                                            {formatNumber(it.quantity)} {it.unit}
-                                        </td>
-                                        <td className="px-3 py-2 text-right">{formatCOP(it.unit_cost)}</td>
-                                        <td className="px-3 py-2 text-right font-semibold">{formatCOP(it.subtotal)}</td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                            <tfoot className="bg-[#F8F9FA] text-[#2E4040]">
-                                <tr>
-                                    <td colSpan={4} className="px-3 py-1.5 text-right text-[#949E97]">Subtotal</td>
-                                    <td className="px-3 py-1.5 text-right font-semibold">{formatCOP(invoice.subtotal)}</td>
-                                </tr>
-                                <tr>
-                                    <td colSpan={4} className="px-3 py-1.5 text-right text-[#949E97]">IVA</td>
-                                    <td className="px-3 py-1.5 text-right">{formatCOP(invoice.tax_amount)}</td>
-                                </tr>
-                                {Number(invoice.withholding_amount) > 0 && (
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left text-xs">
+                                <thead className="bg-[#F8F9FA] text-[#2E4040]">
                                     <tr>
-                                        <td colSpan={4} className="px-3 py-1.5 text-right text-[#949E97]">Retención</td>
-                                        <td className="px-3 py-1.5 text-right">−{formatCOP(invoice.withholding_amount)}</td>
+                                        <th className="px-3 py-2 font-semibold">Ítem</th>
+                                        <th className="px-3 py-2 font-semibold">Tipo</th>
+                                        <th className="px-3 py-2 text-right font-semibold">Cantidad</th>
+                                        <th className="px-3 py-2 text-right font-semibold">Costo unit.</th>
+                                        <th className="px-3 py-2 text-right font-semibold">Subtotal</th>
                                     </tr>
-                                )}
-                                <tr className="border-t border-[#C8CDC9]">
-                                    <td colSpan={4} className="px-3 py-2 text-right font-bold">Total</td>
-                                    <td className="px-3 py-2 text-right font-bold text-[#3F8346]">{formatCOP(invoice.total)}</td>
-                                </tr>
-                            </tfoot>
-                        </table>
+                                </thead>
+                                <tbody className="divide-y divide-[#C8CDC9]/50">
+                                    {items.map((it) => (
+                                        <tr key={it.id}>
+                                            <td className="px-3 py-2 font-medium text-[#2E4040]">{it.description}</td>
+                                            <td className="px-3 py-2 text-[#949E97]">{ITEM_TYPE_LABELS[it.item_type]}</td>
+                                            <td className="px-3 py-2 text-right">
+                                                {formatNumber(it.quantity)} {it.unit}
+                                            </td>
+                                            <td className="px-3 py-2 text-right">{formatCOP(it.unit_cost)}</td>
+                                            <td className="px-3 py-2 text-right font-semibold">{formatCOP(it.subtotal)}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                                <tfoot className="bg-[#F8F9FA] text-[#2E4040]">
+                                    <tr>
+                                        <td colSpan={4} className="px-3 py-1.5 text-right text-[#949E97]">Subtotal</td>
+                                        <td className="px-3 py-1.5 text-right font-semibold">{formatCOP(invoice.subtotal)}</td>
+                                    </tr>
+                                    <tr>
+                                        <td colSpan={4} className="px-3 py-1.5 text-right text-[#949E97]">IVA</td>
+                                        <td className="px-3 py-1.5 text-right">{formatCOP(invoice.tax_amount)}</td>
+                                    </tr>
+                                    {Number(invoice.withholding_amount) > 0 && (
+                                        <tr>
+                                            <td colSpan={4} className="px-3 py-1.5 text-right text-[#949E97]">Retención</td>
+                                            <td className="px-3 py-1.5 text-right">−{formatCOP(invoice.withholding_amount)}</td>
+                                        </tr>
+                                    )}
+                                    <tr className="border-t border-[#C8CDC9]">
+                                        <td colSpan={4} className="px-3 py-2 text-right font-bold">Total</td>
+                                        <td className="px-3 py-2 text-right font-bold text-[#3F8346]">{formatCOP(invoice.total)}</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
                     </div>
 
                     {/* Pagos */}

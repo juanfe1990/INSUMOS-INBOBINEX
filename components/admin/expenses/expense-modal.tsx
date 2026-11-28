@@ -116,9 +116,9 @@ export default function ExpenseModal({ mode, expense, categories, defaultDate, o
         mode === 'pay' ? `Pagar: ${expense?.description}` : mode === 'edit' ? 'Editar gasto' : 'Nuevo gasto ocasional';
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2E4040]/60 p-4">
-            <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-xl border border-[#C8CDC9] bg-[#FDFDFD] shadow-2xl">
-                <div className="flex items-center justify-between border-b border-[#C8CDC9] px-6 py-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2E4040]/60 p-2 sm:p-4">
+            <div className="max-h-[calc(100dvh-1rem)] sm:max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-xl border border-[#C8CDC9] bg-[#FDFDFD] shadow-2xl">
+                <div className="flex items-center justify-between border-b border-[#C8CDC9] px-4 sm:px-6 py-4">
                     <div>
                         <h3 className="font-heading text-base font-bold text-[#2E4040]">{title}</h3>
                         {expense?.installment_number && (
@@ -130,7 +130,7 @@ export default function ExpenseModal({ mode, expense, categories, defaultDate, o
                     </button>
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-3 px-6 py-5">
+                <form onSubmit={handleSubmit} className="space-y-3 px-4 sm:px-6 py-5">
                     {mode !== 'pay' && (
                         <>
                             <div className="grid grid-cols-2 gap-3">
@@ -183,7 +183,7 @@ export default function ExpenseModal({ mode, expense, categories, defaultDate, o
                         </>
                     )}
 
-                    <div className={`grid gap-3 ${isCredit ? 'grid-cols-3' : 'grid-cols-1'}`}>
+                    <div className={`grid gap-3 ${isCredit ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1'}`}>
                         <div>
                             <label className={LABEL}>
                                 {mode === 'pay' ? 'Valor real pagado ($) *' : isCredit ? 'Valor cuota ($) *' : 'Valor ($) *'}
@@ -239,7 +239,7 @@ export default function ExpenseModal({ mode, expense, categories, defaultDate, o
                     )}
 
                     {f.paid && (
-                        <div className="grid grid-cols-3 gap-3 rounded-lg border border-[#C8CDC9] bg-slate-50/60 p-3">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 rounded-lg border border-[#C8CDC9] bg-slate-50/60 p-3">
                             <div>
                                 <label className={LABEL}>Fecha de pago *</label>
                                 <input
@@ -277,7 +277,7 @@ export default function ExpenseModal({ mode, expense, categories, defaultDate, o
                                     className={INPUT}
                                 />
                             </div>
-                            <div className="col-span-3">
+                            <div className="sm:col-span-3">
                                 <label className={LABEL}>Sale de (caja / banco / caja menor)</label>
                                 <AccountSelect
                                     value={f.account_id}

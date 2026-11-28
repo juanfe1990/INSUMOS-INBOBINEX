@@ -130,9 +130,9 @@ export default function CoreAssemblyModal({
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2E4040]/60 p-4">
-            <div className="max-h-[94vh] w-full max-w-3xl overflow-y-auto rounded-xl border border-[#C8CDC9] bg-[#FDFDFD] shadow-2xl">
-                <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#C8CDC9] bg-[#FDFDFD] px-6 py-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2E4040]/60 p-2 sm:p-4">
+            <div className="max-h-[calc(100dvh-1rem)] sm:max-h-[94vh] w-full max-w-3xl overflow-y-auto rounded-xl border border-[#C8CDC9] bg-[#FDFDFD] shadow-2xl">
+                <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#C8CDC9] bg-[#FDFDFD] px-4 sm:px-6 py-4">
                     <div>
                         <h3 className="font-heading text-base font-bold text-[#2E4040]">Registrar trabajo</h3>
                         <div className="mt-1.5 inline-flex overflow-hidden rounded border border-[#C8CDC9] text-[11px] font-semibold">
@@ -154,7 +154,7 @@ export default function CoreAssemblyModal({
                         <Loader2 className="h-7 w-7 animate-spin text-[#3F8346]" />
                     </div>
                 ) : (
-                    <form onSubmit={submit} className="space-y-5 px-6 py-5">
+                    <form onSubmit={submit} className="space-y-5 px-4 sm:px-6 py-5">
                         {/* 1. Medida */}
                         <section>
                             <Step n={1} text="¿Qué medida se armó?" />

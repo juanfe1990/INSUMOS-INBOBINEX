@@ -121,9 +121,9 @@ export default function RecurringExpenseModal({ template, categories, suppliers,
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2E4040]/60 p-4">
-            <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-xl border border-[#C8CDC9] bg-[#FDFDFD] shadow-2xl">
-                <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#C8CDC9] bg-[#FDFDFD] px-6 py-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2E4040]/60 p-2 sm:p-4">
+            <div className="max-h-[calc(100dvh-1rem)] sm:max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-xl border border-[#C8CDC9] bg-[#FDFDFD] shadow-2xl">
+                <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#C8CDC9] bg-[#FDFDFD] px-4 sm:px-6 py-4">
                     <div>
                         <h3 className="font-heading text-lg font-bold text-[#2E4040]">
                             {template ? 'Editar gasto fijo' : 'Nuevo gasto fijo'}
@@ -137,7 +137,7 @@ export default function RecurringExpenseModal({ template, categories, suppliers,
                     </button>
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-4 px-6 py-5">
+                <form onSubmit={handleSubmit} className="space-y-4 px-4 sm:px-6 py-5">
                     <div className="grid grid-cols-2 gap-3">
                         <div>
                             <label className={LABEL}>Categoría *</label>
@@ -195,7 +195,7 @@ export default function RecurringExpenseModal({ template, categories, suppliers,
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                         <div>
                             <label className={LABEL}>{isCredit ? 'Valor de la cuota ($) *' : 'Valor ($) *'}</label>
                             <input

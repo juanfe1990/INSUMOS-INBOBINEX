@@ -1158,118 +1158,120 @@ export default function InventoryPanel() {
                         </div>
                     ) : (
                         <div className="overflow-hidden rounded-xl border border-[#C8CDC9]/70 bg-white shadow-sm">
-                            <table className="w-full text-left text-xs">
-                                <thead className="border-b border-[#C8CDC9] bg-[#F8F9FA] text-[#2E4040]">
-                                    <tr>
-                                        <th className="px-5 py-3.5 font-semibold">Material / Color</th>
-                                        <th className="px-4 py-3.5 font-semibold">Ancho / Calibre</th>
-                                        <th className="px-4 py-3.5 font-semibold">Stock Actual</th>
-                                        <th className="px-4 py-3.5 font-semibold">Costo / Kg</th>
-                                        <th className="px-4 py-3.5 font-semibold">Valor Total</th>
-                                        <th className="px-4 py-3.5 font-semibold">Estado Stock</th>
-                                        <th className="px-4 py-3.5 text-right font-semibold">Acciones</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-[#C8CDC9]/40">
-                                    {rawMaterials.map((m) => {
-                                        const stock = Number(m.current_stock_kg || 0);
-                                        const minAlert = Number(m.min_stock_alert_kg || 100);
-                                        const isLow = stock <= minAlert;
-                                        const isCritical = stock <= minAlert * 0.4;
-                                        const totalVal = stock * Number(m.cost_per_kg || 0);
+                            <div className="overflow-x-auto">
+                                <table className="w-full text-left text-xs">
+                                    <thead className="border-b border-[#C8CDC9] bg-[#F8F9FA] text-[#2E4040]">
+                                        <tr>
+                                            <th className="px-5 py-3.5 font-semibold">Material / Color</th>
+                                            <th className="px-4 py-3.5 font-semibold">Ancho / Calibre</th>
+                                            <th className="px-4 py-3.5 font-semibold">Stock Actual</th>
+                                            <th className="px-4 py-3.5 font-semibold">Costo / Kg</th>
+                                            <th className="px-4 py-3.5 font-semibold">Valor Total</th>
+                                            <th className="px-4 py-3.5 font-semibold">Estado Stock</th>
+                                            <th className="px-4 py-3.5 text-right font-semibold">Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-[#C8CDC9]/40">
+                                        {rawMaterials.map((m) => {
+                                            const stock = Number(m.current_stock_kg || 0);
+                                            const minAlert = Number(m.min_stock_alert_kg || 100);
+                                            const isLow = stock <= minAlert;
+                                            const isCritical = stock <= minAlert * 0.4;
+                                            const totalVal = stock * Number(m.cost_per_kg || 0);
 
-                                        return (
-                                            <tr key={m.id} className="hover:bg-[#F9FBFA] transition-colors">
-                                                <td className="px-5 py-4 font-medium text-[#2E4040]">
-                                                    <div className="flex items-center gap-2.5">
-                                                        <span
-                                                            className={`h-3 w-3 rounded-full border ${
-                                                                m.color === 'negro'
-                                                                    ? 'bg-slate-900 border-slate-700'
-                                                                    : m.color === 'azul'
-                                                                    ? 'bg-blue-600 border-blue-700'
-                                                                    : 'bg-emerald-100 border-emerald-400'
-                                                            }`}
-                                                        />
-                                                        <div>
-                                                            <div className="font-semibold text-sm">{m.name}</div>
-                                                            <div className="text-[11px] text-[#949E97] capitalize">
-                                                                Color: {m.color}
+                                            return (
+                                                <tr key={m.id} className="hover:bg-[#F9FBFA] transition-colors">
+                                                    <td className="px-5 py-4 font-medium text-[#2E4040]">
+                                                        <div className="flex items-center gap-2.5">
+                                                            <span
+                                                                className={`h-3 w-3 rounded-full border ${
+                                                                    m.color === 'negro'
+                                                                        ? 'bg-slate-900 border-slate-700'
+                                                                        : m.color === 'azul'
+                                                                        ? 'bg-blue-600 border-blue-700'
+                                                                        : 'bg-emerald-100 border-emerald-400'
+                                                                }`}
+                                                            />
+                                                            <div>
+                                                                <div className="font-semibold text-sm">{m.name}</div>
+                                                                <div className="text-[11px] text-[#949E97] capitalize">
+                                                                    Color: {m.color}
+                                                                </div>
                                                             </div>
                                                         </div>
-                                                    </div>
-                                                </td>
-                                                <td className="px-4 py-4 text-[#2E4040] font-semibold text-sm">
-                                                    {m.width_cm} cm
-                                                    <div className="text-[11px] font-medium text-[#949E97]">
-                                                        {Number(m.caliber_microns)} µ
-                                                    </div>
-                                                </td>
-                                                <td className="px-4 py-4 font-bold text-sm text-[#2E4040]">
-                                                    {stock.toLocaleString(undefined, { maximumFractionDigits: 1 })} kg
-                                                </td>
-                                                <td className="px-4 py-4 font-medium text-gray-700">
-                                                    ${Number(m.cost_per_kg || 0).toLocaleString('es-CO')} COP
-                                                </td>
-                                                <td className="px-4 py-4 font-semibold text-[#3F8346]">
-                                                    ${totalVal.toLocaleString('es-CO')} COP
-                                                </td>
-                                                <td className="px-4 py-4">
-                                                    {isCritical ? (
-                                                        <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2.5 py-0.5 text-[11px] font-semibold text-red-700">
-                                                            <AlertTriangle className="h-3 w-3" /> Crítico
-                                                        </span>
-                                                    ) : isLow ? (
-                                                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
-                                                            <AlertTriangle className="h-3 w-3" /> Bajo
-                                                        </span>
-                                                    ) : (
-                                                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
-                                                            <CheckCircle2 className="h-3 w-3" /> Óptimo
-                                                        </span>
-                                                    )}
-                                                </td>
-                                                <td className="px-4 py-4 text-right">
-                                                    <div className="flex items-center justify-end gap-1.5">
-                                                        <button
-                                                            onClick={() => setPurchaseFor({ rawId: m.id })}
-                                                            className="inline-flex items-center gap-1 rounded-md bg-[#3F8346] px-2.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-[#2d6332] transition"
-                                                            title="Registrar factura de compra de esta bobina (proveedor + cuenta por pagar)"
-                                                        >
-                                                            <Plus className="h-3.5 w-3.5" />
-                                                            Compra
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => {
-                                                                setSelectedRawForEntry(m);
-                                                                setRawEntryKg(String(Number(m.current_stock_kg || 0)));
-                                                                setRawEntryCost(String(Number(m.cost_per_kg || 0) || ''));
-                                                                setRawEntryNotes('');
-                                                                setShowRawEntryModal(true);
-                                                            }}
-                                                            disabled={saving}
-                                                            className="rounded-md border border-[#C8CDC9] bg-white px-2 py-1 text-[11px] font-semibold text-gray-600 hover:bg-amber-50 hover:text-amber-700 hover:border-amber-300 transition disabled:opacity-40"
-                                                            title="Ajustar por conteo físico, inventario inicial o vaciar"
-                                                        >
-                                                            Ajustar
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => handleDeleteRawMaterial(m)}
-                                                            disabled={saving}
-                                                            className="rounded-md border border-red-200 bg-red-50 p-1.5 text-red-600 hover:bg-red-100 hover:text-red-700 transition disabled:opacity-40"
-                                                            title="Eliminar esta bobina madre del inventario"
-                                                        >
-                                                            <Trash2 className="h-3.5 w-3.5" />
-                                                        </button>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        );
-                                    })}
-                                </tbody>
-                            </table>
+                                                    </td>
+                                                    <td className="px-4 py-4 text-[#2E4040] font-semibold text-sm">
+                                                        {m.width_cm} cm
+                                                        <div className="text-[11px] font-medium text-[#949E97]">
+                                                            {Number(m.caliber_microns)} µ
+                                                        </div>
+                                                    </td>
+                                                    <td className="px-4 py-4 font-bold text-sm text-[#2E4040]">
+                                                        {stock.toLocaleString(undefined, { maximumFractionDigits: 1 })} kg
+                                                    </td>
+                                                    <td className="px-4 py-4 font-medium text-gray-700">
+                                                        ${Number(m.cost_per_kg || 0).toLocaleString('es-CO')} COP
+                                                    </td>
+                                                    <td className="px-4 py-4 font-semibold text-[#3F8346]">
+                                                        ${totalVal.toLocaleString('es-CO')} COP
+                                                    </td>
+                                                    <td className="px-4 py-4">
+                                                        {isCritical ? (
+                                                            <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2.5 py-0.5 text-[11px] font-semibold text-red-700">
+                                                                <AlertTriangle className="h-3 w-3" /> Crítico
+                                                            </span>
+                                                        ) : isLow ? (
+                                                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
+                                                                <AlertTriangle className="h-3 w-3" /> Bajo
+                                                            </span>
+                                                        ) : (
+                                                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+                                                                <CheckCircle2 className="h-3 w-3" /> Óptimo
+                                                            </span>
+                                                        )}
+                                                    </td>
+                                                    <td className="px-4 py-4 text-right">
+                                                        <div className="flex items-center justify-end gap-1.5">
+                                                            <button
+                                                                onClick={() => setPurchaseFor({ rawId: m.id })}
+                                                                className="inline-flex items-center gap-1 rounded-md bg-[#3F8346] px-2.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-[#2d6332] transition"
+                                                                title="Registrar factura de compra de esta bobina (proveedor + cuenta por pagar)"
+                                                            >
+                                                                <Plus className="h-3.5 w-3.5" />
+                                                                Compra
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => {
+                                                                    setSelectedRawForEntry(m);
+                                                                    setRawEntryKg(String(Number(m.current_stock_kg || 0)));
+                                                                    setRawEntryCost(String(Number(m.cost_per_kg || 0) || ''));
+                                                                    setRawEntryNotes('');
+                                                                    setShowRawEntryModal(true);
+                                                                }}
+                                                                disabled={saving}
+                                                                className="rounded-md border border-[#C8CDC9] bg-white px-2 py-1 text-[11px] font-semibold text-gray-600 hover:bg-amber-50 hover:text-amber-700 hover:border-amber-300 transition disabled:opacity-40"
+                                                                title="Ajustar por conteo físico, inventario inicial o vaciar"
+                                                            >
+                                                                Ajustar
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => handleDeleteRawMaterial(m)}
+                                                                disabled={saving}
+                                                                className="rounded-md border border-red-200 bg-red-50 p-1.5 text-red-600 hover:bg-red-100 hover:text-red-700 transition disabled:opacity-40"
+                                                                title="Eliminar esta bobina madre del inventario"
+                                                            >
+                                                                <Trash2 className="h-3.5 w-3.5" />
+                                                            </button>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })}
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     )}
                 </div>
@@ -1725,107 +1727,109 @@ export default function InventoryPanel() {
                         </div>
                     ) : (
                         <div className="overflow-hidden rounded-xl border border-[#C8CDC9]/70 bg-white shadow-sm">
-                            <table className="w-full text-left text-xs">
-                                <thead className="border-b border-[#C8CDC9] bg-[#F8F9FA] text-[#2E4040]">
-                                    <tr>
-                                        <th className="px-4 py-3.5 font-semibold">Fecha & Hora</th>
-                                        <th className="px-4 py-3.5 font-semibold">Tipo Movimiento</th>
-                                        <th className="px-4 py-3.5 font-semibold">Material / Core</th>
-                                        <th className="px-4 py-3.5 font-semibold">Cantidad</th>
-                                        <th className="px-4 py-3.5 font-semibold">Costo Total</th>
-                                        <th className="px-4 py-3.5 font-semibold">Registrado Por</th>
-                                        <th className="px-4 py-3.5 font-semibold">Detalle / Notas</th>
-                                        <th className="px-4 py-3.5 text-right font-semibold">Acción</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-[#C8CDC9]/40">
-                                    {filteredTransactions.map((t) => {
-                                        const config = MOVEMENT_CONFIG[t.movement_type] || MOVEMENT_CONFIG.ajuste_manual;
-                                        const dateStr = new Date(t.created_at).toLocaleString('es-CO', {
-                                            day: '2-digit',
-                                            month: 'short',
-                                            hour: '2-digit',
-                                            minute: '2-digit',
-                                        });
+                            <div className="overflow-x-auto">
+                                <table className="w-full text-left text-xs">
+                                    <thead className="border-b border-[#C8CDC9] bg-[#F8F9FA] text-[#2E4040]">
+                                        <tr>
+                                            <th className="px-4 py-3.5 font-semibold">Fecha & Hora</th>
+                                            <th className="px-4 py-3.5 font-semibold">Tipo Movimiento</th>
+                                            <th className="px-4 py-3.5 font-semibold">Material / Core</th>
+                                            <th className="px-4 py-3.5 font-semibold">Cantidad</th>
+                                            <th className="px-4 py-3.5 font-semibold">Costo Total</th>
+                                            <th className="px-4 py-3.5 font-semibold">Registrado Por</th>
+                                            <th className="px-4 py-3.5 font-semibold">Detalle / Notas</th>
+                                            <th className="px-4 py-3.5 text-right font-semibold">Acción</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-[#C8CDC9]/40">
+                                        {filteredTransactions.map((t) => {
+                                            const config = MOVEMENT_CONFIG[t.movement_type] || MOVEMENT_CONFIG.ajuste_manual;
+                                            const dateStr = new Date(t.created_at).toLocaleString('es-CO', {
+                                                day: '2-digit',
+                                                month: 'short',
+                                                hour: '2-digit',
+                                                minute: '2-digit',
+                                            });
 
-                                        const itemDesc = t.raw_material
-                                            ? `${t.raw_material.name}`
-                                            : t.core
-                                            ? `${t.core.name}`
-                                            : t.core_material
-                                            ? `${t.core_material.name} (material cores)`
-                                            : t.inventory_item
-                                            ? t.inventory_item.name
-                                            : 'Material eliminado / general';
+                                            const itemDesc = t.raw_material
+                                                ? `${t.raw_material.name}`
+                                                : t.core
+                                                ? `${t.core.name}`
+                                                : t.core_material
+                                                ? `${t.core_material.name} (material cores)`
+                                                : t.inventory_item
+                                                ? t.inventory_item.name
+                                                : 'Material eliminado / general';
 
-                                        const unitDesc = t.core_id
-                                            ? 'cores'
-                                            : t.inventory_item
-                                            ? t.inventory_item.unit
-                                            : 'kg';
-                                        const qty = Number(t.quantity);
-                                        // Los ajustes manuales guardan el signo en la cantidad
-                                        const isPositive =
-                                            t.movement_type === 'ajuste_manual' || t.movement_type === 'merma_desperdicio'
-                                                ? t.movement_type === 'ajuste_manual'
-                                                    ? qty >= 0
-                                                    : qty < 0
-                                                : config.isPositive;
+                                            const unitDesc = t.core_id
+                                                ? 'cores'
+                                                : t.inventory_item
+                                                ? t.inventory_item.unit
+                                                : 'kg';
+                                            const qty = Number(t.quantity);
+                                            // Los ajustes manuales guardan el signo en la cantidad
+                                            const isPositive =
+                                                t.movement_type === 'ajuste_manual' || t.movement_type === 'merma_desperdicio'
+                                                    ? t.movement_type === 'ajuste_manual'
+                                                        ? qty >= 0
+                                                        : qty < 0
+                                                    : config.isPositive;
 
-                                        return (
-                                            <tr key={t.id} className="hover:bg-[#F9FBFA] transition-colors">
-                                                <td className="px-4 py-3 text-gray-500 whitespace-nowrap">
-                                                    {dateStr}
-                                                </td>
-                                                <td className="px-4 py-3">
-                                                    <span
-                                                        className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold ${config.bg} ${config.text}`}
-                                                    >
-                                                        <config.icon className="h-3 w-3" />
-                                                        {config.label}
-                                                    </span>
-                                                </td>
-                                                <td className="px-4 py-3 font-semibold text-[#2E4040]">
-                                                    {itemDesc}
-                                                </td>
-                                                <td className="px-4 py-3 font-bold text-sm">
-                                                    <span
-                                                        className={isPositive ? 'text-emerald-700' : 'text-purple-700'}
-                                                    >
-                                                        {isPositive ? '+' : '-'}
-                                                        {fmtKg(Math.abs(qty))} {unitDesc}
-                                                    </span>
-                                                </td>
-                                                <td className="px-4 py-3 font-medium text-gray-700">
-                                                    {fmtCOP(Math.abs(Number(t.total_cost || 0)))}
-                                                </td>
-                                                <td className="px-4 py-3 text-gray-600">
-                                                    <div className="flex items-center gap-1.5">
-                                                        <User className="h-3.5 w-3.5 text-gray-400" />
-                                                        <span className="truncate max-w-[140px]">
-                                                            {t.creator?.full_name || t.creator?.email || 'Sistema'}
+                                            return (
+                                                <tr key={t.id} className="hover:bg-[#F9FBFA] transition-colors">
+                                                    <td className="px-4 py-3 text-gray-500 whitespace-nowrap">
+                                                        {dateStr}
+                                                    </td>
+                                                    <td className="px-4 py-3">
+                                                        <span
+                                                            className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold ${config.bg} ${config.text}`}
+                                                        >
+                                                            <config.icon className="h-3 w-3" />
+                                                            {config.label}
                                                         </span>
-                                                    </div>
-                                                </td>
-                                                <td className="px-4 py-3 text-gray-500 text-[11px] max-w-[200px] truncate">
-                                                    {t.notes || '—'}
-                                                </td>
-                                                <td className="px-4 py-3 text-right">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => handleDeleteTransaction(t)}
-                                                        disabled={saving}
-                                                        className="rounded-md p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600 transition disabled:opacity-40"
-                                                        title="Eliminar este registro de inventario del Kardex"
-                                                    >
-                                                        <Trash2 className="h-3.5 w-3.5" />
-                                                    </button>
-                                                </td>
-                                            </tr>
-                                        );
-                                    })}
-                                </tbody>
-                            </table>
+                                                    </td>
+                                                    <td className="px-4 py-3 font-semibold text-[#2E4040]">
+                                                        {itemDesc}
+                                                    </td>
+                                                    <td className="px-4 py-3 font-bold text-sm">
+                                                        <span
+                                                            className={isPositive ? 'text-emerald-700' : 'text-purple-700'}
+                                                        >
+                                                            {isPositive ? '+' : '-'}
+                                                            {fmtKg(Math.abs(qty))} {unitDesc}
+                                                        </span>
+                                                    </td>
+                                                    <td className="px-4 py-3 font-medium text-gray-700">
+                                                        {fmtCOP(Math.abs(Number(t.total_cost || 0)))}
+                                                    </td>
+                                                    <td className="px-4 py-3 text-gray-600">
+                                                        <div className="flex items-center gap-1.5">
+                                                            <User className="h-3.5 w-3.5 text-gray-400" />
+                                                            <span className="truncate max-w-[140px]">
+                                                                {t.creator?.full_name || t.creator?.email || 'Sistema'}
+                                                            </span>
+                                                        </div>
+                                                    </td>
+                                                    <td className="px-4 py-3 text-gray-500 text-[11px] max-w-[200px] truncate">
+                                                        {t.notes || '—'}
+                                                    </td>
+                                                    <td className="px-4 py-3 text-right">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleDeleteTransaction(t)}
+                                                            disabled={saving}
+                                                            className="rounded-md p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600 transition disabled:opacity-40"
+                                                            title="Eliminar este registro de inventario del Kardex"
+                                                        >
+                                                            <Trash2 className="h-3.5 w-3.5" />
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })}
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     )}
                 </div>
@@ -1839,8 +1843,8 @@ export default function InventoryPanel() {
                 const newKg = rawEntryKg === '' ? current : Number(rawEntryKg);
                 const diff = newKg - current;
                 return (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-                        <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-2 sm:p-4 backdrop-blur-sm">
+                        <div className="max-h-[calc(100dvh-1rem)] w-full overflow-y-auto sm:max-h-[92vh] max-w-md rounded-2xl bg-white p-4 sm:p-6 shadow-xl">
                             <div className="flex items-center justify-between border-b border-[#C8CDC9] pb-3">
                                 <div>
                                     <h3 className="font-heading text-lg font-bold text-[#2E4040]">Ajustar conteo</h3>
@@ -1976,8 +1980,8 @@ export default function InventoryPanel() {
             {/* MODAL: NUEVA MEDIDA / BOBINA MADRE                              */}
             {/* ============================================================== */}
             {showNewRawModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-                    <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl animate-in fade-in zoom-in-95">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-2 sm:p-4 backdrop-blur-sm">
+                    <div className="max-h-[calc(100dvh-1rem)] w-full overflow-y-auto sm:max-h-[92vh] max-w-md rounded-2xl bg-white p-4 sm:p-6 shadow-xl animate-in fade-in zoom-in-95">
                         <div className="flex items-center justify-between border-b border-[#C8CDC9] pb-3">
                             <h3 className="font-heading text-lg font-bold text-[#2E4040]">
                                 Nueva Medida de Bobina Madre
@@ -2005,7 +2009,7 @@ export default function InventoryPanel() {
                                 />
                             </div>
 
-                            <div className="grid grid-cols-3 gap-3">
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                                 <div>
                                     <label className="block text-xs font-semibold text-[#2E4040] mb-1">Color:</label>
                                     <select
@@ -2118,8 +2122,8 @@ export default function InventoryPanel() {
                 const blocked = !material || missingWeight || insufficient || units <= 0;
 
                 return (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-                        <div className="max-h-[94vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl animate-in fade-in zoom-in-95">
+                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-2 sm:p-4 backdrop-blur-sm">
+                        <div className="max-h-[calc(100dvh-1rem)] sm:max-h-[94vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-4 sm:p-6 shadow-xl animate-in fade-in zoom-in-95">
                             <div className="flex items-center justify-between border-b border-[#C8CDC9] pb-3">
                                 <h3 className="font-heading text-lg font-bold text-[#2E4040]">Registrar Armado de Cores</h3>
                                 <button
@@ -2342,8 +2346,8 @@ export default function InventoryPanel() {
                     material
                 );
                 return (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-                        <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl animate-in fade-in zoom-in-95">
+                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-2 sm:p-4 backdrop-blur-sm">
+                        <div className="max-h-[calc(100dvh-1rem)] w-full overflow-y-auto sm:max-h-[92vh] max-w-md rounded-2xl bg-white p-4 sm:p-6 shadow-xl animate-in fade-in zoom-in-95">
                             <div className="flex items-center justify-between border-b border-[#C8CDC9] pb-3">
                                 <h3 className="font-heading text-base font-bold text-[#2E4040]">
                                     Editar {editingCore.name} ({editingCore.length_cm} cm)
@@ -2465,8 +2469,8 @@ export default function InventoryPanel() {
             {/* MODAL: CREAR NUEVA MEDIDA DE CORE                               */}
             {/* ============================================================== */}
             {showNewCoreModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-                    <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl animate-in fade-in zoom-in-95">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-2 sm:p-4 backdrop-blur-sm">
+                    <div className="max-h-[calc(100dvh-1rem)] w-full overflow-y-auto sm:max-h-[92vh] max-w-md rounded-2xl bg-white p-4 sm:p-6 shadow-xl animate-in fade-in zoom-in-95">
                         <div className="flex items-center justify-between border-b border-[#C8CDC9] pb-3">
                             <h3 className="font-heading text-base font-bold text-[#2E4040]">Nueva Medida de Core</h3>
                             <button
@@ -2608,8 +2612,8 @@ export default function InventoryPanel() {
             {/* MODAL: CREAR / EDITAR MATERIAL DE CORES                         */}
             {/* ============================================================== */}
             {materialForm && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-                    <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl animate-in fade-in zoom-in-95">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-2 sm:p-4 backdrop-blur-sm">
+                    <div className="max-h-[calc(100dvh-1rem)] w-full overflow-y-auto sm:max-h-[92vh] max-w-sm rounded-2xl bg-white p-4 sm:p-6 shadow-xl animate-in fade-in zoom-in-95">
                         <div className="flex items-center justify-between border-b border-[#C8CDC9] pb-3">
                             <h3 className="font-heading text-base font-bold text-[#2E4040]">
                                 {materialForm.id ? 'Editar Material de Cores' : 'Nuevo Material de Cores'}
@@ -2682,8 +2686,8 @@ export default function InventoryPanel() {
             {/* MODAL: AJUSTE POR CONTEO FÍSICO DEL MATERIAL                    */}
             {/* ============================================================== */}
             {adjustMaterial && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-                    <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl animate-in fade-in zoom-in-95">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-2 sm:p-4 backdrop-blur-sm">
+                    <div className="max-h-[calc(100dvh-1rem)] w-full overflow-y-auto sm:max-h-[92vh] max-w-sm rounded-2xl bg-white p-4 sm:p-6 shadow-xl animate-in fade-in zoom-in-95">
                         <div className="flex items-center justify-between border-b border-[#C8CDC9] pb-3">
                             <h3 className="font-heading text-base font-bold text-[#2E4040]">Ajustar conteo: {adjustMaterial.name}</h3>
                             <button onClick={() => setAdjustMaterial(null)} className="rounded-lg p-1 text-gray-400 hover:bg-gray-100">

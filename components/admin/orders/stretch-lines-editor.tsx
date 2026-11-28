@@ -150,7 +150,7 @@ export default function StretchLinesEditor({
                                     )}
                                 </select>
                             </div>
-                            <div className="col-span-4">
+                            <div className="col-span-6 sm:col-span-4">
                                 <label className={LABEL}>Rollos</label>
                                 <input
                                     type="number"
@@ -161,7 +161,7 @@ export default function StretchLinesEditor({
                                     className={INPUT}
                                 />
                             </div>
-                            <div className="col-span-4">
+                            <div className="col-span-6 sm:col-span-4">
                                 <label className={LABEL}>Peso total por rollo (g)</label>
                                 <input
                                     type="number"
@@ -173,7 +173,7 @@ export default function StretchLinesEditor({
                                     className={INPUT}
                                 />
                             </div>
-                            <div className="col-span-4">
+                            <div className="col-span-12 sm:col-span-4">
                                 <label className={LABEL}>Precio por rollo ($)</label>
                                 <input
                                     type="number"

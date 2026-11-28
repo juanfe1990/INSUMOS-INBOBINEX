@@ -1559,6 +1559,10 @@ export interface Database {
         };
         Returns: string;
       };
+      ship_order: {
+        Args: { p_order_id: string; p_invoice_number: string };
+        Returns: Json;
+      };
       add_worker_earnings: {
         Args: {
           p_workers: Json;

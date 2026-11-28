@@ -106,10 +106,10 @@ export default function OrderPaymentsModal({ order, isAdmin, onClose, onChanged 
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2E4040]/60 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2E4040]/60 p-2 sm:p-4">
             {confirmDialog}
-            <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-[#C8CDC9] bg-[#FDFDFD] shadow-2xl">
-                <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#C8CDC9] bg-[#FDFDFD] px-6 py-4">
+            <div className="max-h-[calc(100dvh-1rem)] sm:max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-[#C8CDC9] bg-[#FDFDFD] shadow-2xl">
+                <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#C8CDC9] bg-[#FDFDFD] px-4 sm:px-6 py-4">
                     <div>
                         <h3 className="font-heading text-lg font-bold text-[#2E4040]">
                             Pedido #{order.order_number} · {order.client?.business_name || 'Cliente'}
@@ -132,7 +132,7 @@ export default function OrderPaymentsModal({ order, isAdmin, onClose, onChanged 
                     </button>
                 </div>
 
-                <div className="space-y-5 px-6 py-5">
+                <div className="space-y-5 px-4 sm:px-6 py-5">
                     {/* Resumen */}
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                         {[
@@ -161,45 +161,47 @@ export default function OrderPaymentsModal({ order, isAdmin, onClose, onChanged 
                                 Aún no hay pagos para este pedido.
                             </p>
                         ) : (
-                            <table className="w-full overflow-hidden rounded-lg border border-[#C8CDC9] text-left text-xs">
-                                <thead className="bg-[#F8F9FA] text-[#2E4040]">
-                                    <tr>
-                                        <th className="px-3 py-2">Fecha</th>
-                                        <th className="px-3 py-2">Medio</th>
-                                        <th className="px-3 py-2">Referencia</th>
-                                        <th className="px-3 py-2 text-right">Recibido</th>
-                                        <th className="px-3 py-2 text-right">Retención</th>
-                                        {isAdmin && <th className="w-8" />}
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-[#C8CDC9]/50">
-                                    {payments.map((p) => (
-                                        <tr key={p.id}>
-                                            <td className="px-3 py-2">{formatDate(p.payment_date)}</td>
-                                            <td className="px-3 py-2">{METHOD_LABELS[p.method]}</td>
-                                            <td className="px-3 py-2 text-[#949E97]">{p.reference || p.notes || '—'}</td>
-                                            <td className="px-3 py-2 text-right font-semibold">{formatCOP(Number(p.amount))}</td>
-                                            <td className="px-3 py-2 text-right text-[#949E97]">
-                                                {Number(p.withholding_amount) > 0 ? formatCOP(Number(p.withholding_amount)) : '—'}
-                                            </td>
-                                            {isAdmin && (
-                                                <td className="px-1 text-right">
-                                                    <button
-                                                        onClick={() =>
-                                                            handleDelete(p.id, Number(p.amount) + Number(p.withholding_amount))
-                                                        }
-                                                        disabled={saving}
-                                                        className="rounded p-1 text-red-500 hover:bg-red-50"
-                                                        title="Eliminar pago"
-                                                    >
-                                                        <Trash2 className="h-3.5 w-3.5" />
-                                                    </button>
-                                                </td>
-                                            )}
+                            <div className="overflow-x-auto">
+                                <table className="w-full overflow-hidden rounded-lg border border-[#C8CDC9] text-left text-xs">
+                                    <thead className="bg-[#F8F9FA] text-[#2E4040]">
+                                        <tr>
+                                            <th className="px-3 py-2">Fecha</th>
+                                            <th className="px-3 py-2">Medio</th>
+                                            <th className="px-3 py-2">Referencia</th>
+                                            <th className="px-3 py-2 text-right">Recibido</th>
+                                            <th className="px-3 py-2 text-right">Retención</th>
+                                            {isAdmin && <th className="w-8" />}
                                         </tr>
-                                    ))}
-                                </tbody>
-                            </table>
+                                    </thead>
+                                    <tbody className="divide-y divide-[#C8CDC9]/50">
+                                        {payments.map((p) => (
+                                            <tr key={p.id}>
+                                                <td className="px-3 py-2">{formatDate(p.payment_date)}</td>
+                                                <td className="px-3 py-2">{METHOD_LABELS[p.method]}</td>
+                                                <td className="px-3 py-2 text-[#949E97]">{p.reference || p.notes || '—'}</td>
+                                                <td className="px-3 py-2 text-right font-semibold">{formatCOP(Number(p.amount))}</td>
+                                                <td className="px-3 py-2 text-right text-[#949E97]">
+                                                    {Number(p.withholding_amount) > 0 ? formatCOP(Number(p.withholding_amount)) : '—'}
+                                                </td>
+                                                {isAdmin && (
+                                                    <td className="px-1 text-right">
+                                                        <button
+                                                            onClick={() =>
+                                                                handleDelete(p.id, Number(p.amount) + Number(p.withholding_amount))
+                                                            }
+                                                            disabled={saving}
+                                                            className="rounded p-1 text-red-500 hover:bg-red-50"
+                                                            title="Eliminar pago"
+                                                        >
+                                                            <Trash2 className="h-3.5 w-3.5" />
+                                                        </button>
+                                                    </td>
+                                                )}
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
                         )}
                     </div>
 

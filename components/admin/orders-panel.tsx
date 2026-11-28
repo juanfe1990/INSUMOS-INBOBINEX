@@ -49,6 +49,7 @@ import {
     PackageCheck,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import ShipOrderModal from '@/components/admin/orders/ship-order-modal';
 
 const STATUS_CONFIG: Record<OrderStatus, { label: string; bg: string; text: string; icon: any }> = {
     pendiente: { label: 'Pendiente Oficina', bg: 'bg-gray-100', text: 'text-gray-700', icon: Clock },
@@ -113,6 +114,8 @@ export default function OrdersPanel() {
     const [documentType, setDocumentType] = useState<DocumentType>('factura');
     const [paymentTerms, setPaymentTerms] = useState('0');
     const [deletingId, setDeletingId] = useState<string | null>(null);
+    // Marcar enviado (pide el número de factura de Siigo) o corregir el número
+    const [shipTarget, setShipTarget] = useState<Order | null>(null);
     const [confirmDialog, confirm] = useConfirm();
 
     // Primera medida por defecto: bobina con stock y su primer core compatible
@@ -480,6 +483,16 @@ export default function OrdersPanel() {
     return (
         <div className="space-y-6">
             {confirmDialog}
+            {shipTarget && (
+                <ShipOrderModal
+                    order={shipTarget}
+                    onClose={() => setShipTarget(null)}
+                    onDone={() => {
+                        setShipTarget(null);
+                        fetchData();
+                    }}
+                />
+            )}
             {/* Header */}
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
@@ -687,8 +700,20 @@ export default function OrdersPanel() {
                                         >
                                             <td className="px-4 py-3.5 font-mono font-bold text-[#2E4040]">
                                                 #{order.order_number}
-                                                {order.invoice_number && (
+                                                {order.invoice_number && (order.is_historical || !['enviado', 'entregado'].includes(order.status)) && (
                                                     <div className="font-sans text-[10px] font-semibold text-[#949E97]">{order.invoice_number}</div>
+                                                )}
+                                                {!order.is_historical && ['enviado', 'entregado'].includes(order.status) && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setShipTarget(order)}
+                                                        className={`block font-sans text-[10px] font-semibold hover:underline ${
+                                                            order.invoice_number ? 'text-[#949E97] hover:text-[#2E4040]' : 'text-amber-700'
+                                                        }`}
+                                                        title="Corregir el número de factura"
+                                                    >
+                                                        {order.invoice_number || '+ N.º factura'}
+                                                    </button>
                                                 )}
                                             </td>
                                             <td className="px-4 py-3.5">
@@ -852,9 +877,7 @@ export default function OrdersPanel() {
                                                     )}
                                                     {order.status === 'listo_despacho' && (
                                                         <button
-                                                            onClick={() =>
-                                                                handleStatusChange(order.id, 'enviado')
-                                                            }
+                                                            onClick={() => setShipTarget(order)}
                                                             className="rounded bg-green-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-green-700"
                                                         >
                                                             Marcar Salida / Enviado
@@ -915,8 +938,8 @@ export default function OrdersPanel() {
 
             {/* Modal: Registrar Nueva Solicitud / Pedido */}
             {showModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-                    <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-[#FDFDFD] p-6 shadow-2xl">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-2 sm:p-4">
+                    <div className="max-h-[calc(100dvh-1rem)] sm:max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-[#FDFDFD] p-4 sm:p-6 shadow-2xl">
                         <div className="flex items-center justify-between border-b border-[#C8CDC9] pb-3">
                             <div>
                                 <h3 className="font-heading text-lg font-bold text-[#2E4040]">
