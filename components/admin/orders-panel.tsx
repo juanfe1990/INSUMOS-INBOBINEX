@@ -116,6 +116,8 @@ export default function OrdersPanel() {
     const [deletingId, setDeletingId] = useState<string | null>(null);
     // Marcar enviado (pide el número de factura de Siigo) o corregir el número
     const [shipTarget, setShipTarget] = useState<Order | null>(null);
+    // 'deliver' = Enviado → Entregado con la factura; 'edit' = solo registrar / corregir el número
+    const [shipMode, setShipMode] = useState<'deliver' | 'edit'>('deliver');
     const [confirmDialog, confirm] = useConfirm();
 
     // Primera medida por defecto: bobina con stock y su primer core compatible
@@ -492,6 +494,7 @@ export default function OrdersPanel() {
             {shipTarget && (
                 <ShipOrderModal
                     order={shipTarget}
+                    mode={shipMode}
                     onClose={() => setShipTarget(null)}
                     onDone={() => {
                         setShipTarget(null);
@@ -712,7 +715,10 @@ export default function OrdersPanel() {
                                                 {!order.is_historical && ['enviado', 'entregado'].includes(order.status) && (
                                                     <button
                                                         type="button"
-                                                        onClick={() => setShipTarget(order)}
+                                                        onClick={() => {
+                                                            setShipMode('edit');
+                                                            setShipTarget(order);
+                                                        }}
                                                         className={`block font-sans text-[10px] font-semibold hover:underline ${
                                                             order.invoice_number ? 'text-[#949E97] hover:text-[#2E4040]' : 'text-amber-700'
                                                         }`}
@@ -883,7 +889,7 @@ export default function OrdersPanel() {
                                                     )}
                                                     {order.status === 'listo_despacho' && (
                                                         <button
-                                                            onClick={() => setShipTarget(order)}
+                                                            onClick={() => handleStatusChange(order.id, 'enviado')}
                                                             className="rounded bg-green-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-green-700"
                                                         >
                                                             Marcar Salida / Enviado
@@ -891,7 +897,11 @@ export default function OrdersPanel() {
                                                     )}
                                                     {order.status === 'enviado' && !order.is_historical && (
                                                         <button
-                                                            onClick={() => handleStatusChange(order.id, 'entregado')}
+                                                            onClick={() => {
+                                                                // Al entregar se digita el número de factura de Siigo
+                                                                setShipMode('deliver');
+                                                                setShipTarget(order);
+                                                            }}
                                                             className="rounded bg-emerald-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-800"
                                                             title="El cliente ya recibió el pedido"
                                                         >

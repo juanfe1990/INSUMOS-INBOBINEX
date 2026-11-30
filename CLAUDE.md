@@ -249,7 +249,13 @@ CREATE TABLE public.order_items (
 - 2026-11-19: **remisiones** desde `ARCHIVO REMISIONADOS JUANES.xlsx`: 83 pedidos `invoice_number = 'REM 1001'…`, `document_type = 'remision'`, **sin IVA**, mismo tratamiento histórico (pagadas con pago histórico bloqueado; 12 pendientes en cartera por $4.893.460). La REM 1020 venía repetida: la segunda (13-ago, Juan Carlos Serna) quedó como `REM 1020-2`. REM 1014–1019 tenían fecha límite anterior a la remisión: vencimiento = fecha de la remisión. 10 clientes nuevos "Por completar".
 - Gastos fijos históricos feb–oct 2026 (imagen `gastosfijos.jpeg`, migración `20261119020000`): un gasto ocasional **pagado sin cuenta** por mes (último día), categoría `Gastos fijos (histórico)` (operacional, 5195). Ojo: las ocurrencias de "ARRIENDO BODEGA" jul–oct (pendientes) podrían duplicar el arriendo incluido en esos totales.
 
-#### Envío con número de factura de Siigo (ver `20261127010000_ship_order_invoice_number.sql`)
+#### Número de factura de Siigo al ENTREGAR (ver `20261130020000_invoice_on_delivery.sql`, reemplaza el momento "al enviar")
+- 2026-11-30: la factura se digita al pasar **Enviado → Entregado** (pedido del dueño). Marcar Enviado ya no pide nada.
+- **RPC `deliver_order(p_order_id, p_invoice_number)`** (admin y vendedor): `enviado` → `entregado` + número (factura obligatoria, remisión opcional); en uno ya entregado solo corrige. Validación común en `fn_check_invoice_number` (normaliza y avisa si el número ya está en otro pedido).
+- Trigger `tr_orders_require_invoice`: ninguna factura (no histórica) pasa a **`entregado`** sin número. `ship_order` sigue existiendo (app 1.4) con número **opcional**.
+- Web: "Marcar Salida / Enviado" cambia el estado directo; "Marcar entregado" abre `ship-order-modal.tsx` (`mode="deliver"`); el número en enviados/entregados abre el modal en `mode="edit"`. App (admin): nueva pestaña **Enviado**; en el detalle "Marcar como entregado" pide la factura y "Confirmar entrega".
+
+#### (Histórico) Envío con número de factura de Siigo (ver `20261127010000_ship_order_invoice_number.sql`)
 - **RPC `ship_order(p_order_id, p_invoice_number)`** (admin y vendedor): `listo_despacho` → `enviado` + `shipped_at` + `orders.invoice_number`; si ya está enviado/entregado solo **corrige** el número. Normaliza con `fn_normalize_invoice_number` ("fe-311", "FE311", "311" → "FE 311"; remisión "88" → "REM 88"); factura = número **obligatorio**, remisión = opcional; avisa si el número ya está en otro pedido (índice único).
 - Trigger `tr_orders_require_invoice`: ninguna **factura** (no histórica) pasa a `enviado` sin número, aunque se actualice el estado directo (apps viejas).
 - Web: "Marcar Salida / Enviado" abre `components/admin/orders/ship-order-modal.tsx` (`normalizeInvoiceNumber`); en enviados/entregados el número (o "+ N.º factura") es un botón para corregirlo. App: en el detalle, "Marcar como enviado" (solo admin) muestra el campo de la factura y "Confirmar envío".

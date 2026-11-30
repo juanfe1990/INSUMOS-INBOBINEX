@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Loader2, Send, X } from 'lucide-react';
+import { CheckCircle2, Loader2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { createClient } from '@/lib/supabase/client';
 import { formatCOP } from '@/components/admin/suppliers/utils';
@@ -17,29 +17,44 @@ export function normalizeInvoiceNumber(value: string, documentType: 'factura' | 
 }
 
 /**
- * Marcar como ENVIADO digitando el número de factura de Siigo (RPC ship_order).
- * Si el pedido ya salió, sirve para corregir el número.
+ * Número de factura de Siigo:
+ *  - mode "deliver": ENVIADO → ENTREGADO digitando la factura (RPC deliver_order; factura obligatoria).
+ *  - mode "edit": solo registrar / corregir el número (enviado: ship_order, opcional; entregado: deliver_order).
  */
-export default function ShipOrderModal({ order, onClose, onDone }: { order: Order; onClose: () => void; onDone: () => void }) {
+export default function ShipOrderModal({
+    order,
+    mode = 'deliver',
+    onClose,
+    onDone,
+}: {
+    order: Order;
+    mode?: 'deliver' | 'edit';
+    onClose: () => void;
+    onDone: () => void;
+}) {
     const [supabase] = useState(() => createClient());
     const isRemision = order.document_type === 'remision';
-    const shipping = order.status === 'listo_despacho';
+    const delivering = mode === 'deliver' && order.status === 'enviado';
     const [value, setValue] = useState(order.invoice_number || '');
     const [saving, setSaving] = useState(false);
     const normalized = normalizeInvoiceNumber(value, isRemision ? 'remision' : 'factura');
-    const required = !isRemision;
+    // Al entregar (o corregir un entregado) la factura es obligatoria; en un enviado se puede dejar para después
+    const required = !isRemision && (delivering || order.status === 'entregado');
 
     const submit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (required && !normalized) return toast.error('Digita el número de factura de Siigo');
         setSaving(true);
-        const { data, error } = await supabase.rpc('ship_order', { p_order_id: order.id, p_invoice_number: normalized });
+        const useDeliver = delivering || order.status === 'entregado';
+        const { data, error } = useDeliver
+            ? await supabase.rpc('deliver_order', { p_order_id: order.id, p_invoice_number: normalized })
+            : await supabase.rpc('ship_order', { p_order_id: order.id, p_invoice_number: normalized });
         setSaving(false);
         if (error) return toast.error(error.message);
-        const r = (data || {}) as { invoice_number?: string | null; shipped?: boolean };
+        const r = (data || {}) as { invoice_number?: string | null; delivered?: boolean };
         toast.success(
-            r.shipped
-                ? `Pedido #${order.order_number} enviado${r.invoice_number ? ` · ${r.invoice_number}` : ''}`
+            r.delivered
+                ? `Pedido #${order.order_number} entregado${r.invoice_number ? ` · ${r.invoice_number}` : ''}`
                 : `Número actualizado: ${r.invoice_number || 'sin número'}`
         );
         onDone();
@@ -51,7 +66,7 @@ export default function ShipOrderModal({ order, onClose, onDone }: { order: Orde
                 <div className="flex items-center justify-between border-b border-[#C8CDC9] px-4 sm:px-6 py-4">
                     <div>
                         <h3 className="font-heading text-base font-bold text-[#2E4040]">
-                            {shipping ? 'Marcar como enviado' : isRemision ? 'Número de remisión' : 'Número de factura'}
+                            {delivering ? 'Marcar como entregado' : isRemision ? 'Número de remisión' : 'Número de factura'}
                         </h3>
                         <p className="text-[11px] text-[#949E97]">
                             Pedido #{order.order_number} · {order.client?.business_name} · {formatCOP(Number(order.total_amount || 0))}
@@ -80,15 +95,16 @@ export default function ShipOrderModal({ order, onClose, onDone }: { order: Orde
                                 </>
                             ) : isRemision ? (
                                 'Puedes dejarlo vacío si la remisión no tiene número.'
+                            ) : !required ? (
+                                'Puedes registrarlo ahora o al marcar el pedido como entregado.'
                             ) : (
                                 'Copia el número de la factura que generaste en Siigo.'
                             )}
                         </p>
                     </div>
-                    {shipping && (
+                    {delivering && (
                         <p className="rounded-md bg-[#F5F7F6] px-3 py-2 text-[11px] text-[#2E4040]">
-                            El pedido pasa a <b>Enviado</b> y el vencimiento de la cartera se calcula desde hoy
-                            ({Number(order.payment_terms_days || 0)} días de plazo).
+                            El cliente ya recibió el pedido: pasa a <b>Entregado</b> con este número de factura.
                         </p>
                     )}
                     <div className="flex justify-end gap-2 border-t border-[#C8CDC9] pt-3">
@@ -100,8 +116,8 @@ export default function ShipOrderModal({ order, onClose, onDone }: { order: Orde
                             disabled={saving || (required && !normalized)}
                             className="flex items-center gap-1.5 rounded-md bg-[#3F8346] px-5 py-2 text-xs font-semibold text-white hover:bg-[#2d6332] disabled:opacity-50"
                         >
-                            {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : shipping ? <Send className="h-3.5 w-3.5" /> : null}
-                            {shipping ? 'Marcar enviado' : 'Guardar número'}
+                            {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : delivering ? <CheckCircle2 className="h-3.5 w-3.5" /> : null}
+                            {delivering ? 'Marcar entregado' : 'Guardar número'}
                         </button>
                     </div>
                 </form>

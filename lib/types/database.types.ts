@@ -1559,6 +1559,10 @@ export interface Database {
         };
         Returns: string;
       };
+      deliver_order: {
+        Args: { p_order_id: string; p_invoice_number: string };
+        Returns: Json;
+      };
       ship_order: {
         Args: { p_order_id: string; p_invoice_number: string };
         Returns: Json;
