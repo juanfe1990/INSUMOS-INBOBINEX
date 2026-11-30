@@ -38,6 +38,7 @@ import {
     X,
     Filter,
     Trash2,
+    Eye,
     Weight,
     Factory,
     Package,
@@ -51,6 +52,7 @@ import {
 import { toast } from 'sonner';
 import ShipOrderModal from '@/components/admin/orders/ship-order-modal';
 import PartialDispatchModal from '@/components/admin/orders/partial-dispatch-modal';
+import OrderDetailModal from '@/components/admin/orders/order-detail-modal';
 
 const STATUS_CONFIG: Record<OrderStatus, { label: string; bg: string; text: string; icon: any }> = {
     pendiente: { label: 'Pendiente Oficina', bg: 'bg-gray-100', text: 'text-gray-700', icon: Clock },
@@ -121,6 +123,8 @@ export default function OrdersPanel() {
     const [shipMode, setShipMode] = useState<'deliver' | 'edit'>('deliver');
     // Entrega parcial de un pedido en embobinado
     const [partialTarget, setPartialTarget] = useState<Order | null>(null);
+    // Ver el pedido completo (solo lectura)
+    const [detailId, setDetailId] = useState<string | null>(null);
     const [confirmDialog, confirm] = useConfirm();
 
     // Primera medida por defecto: bobina con stock y su primer core compatible
@@ -494,6 +498,7 @@ export default function OrdersPanel() {
     return (
         <div className="space-y-6">
             {confirmDialog}
+            {detailId && <OrderDetailModal orderId={detailId} onClose={() => setDetailId(null)} />}
             {partialTarget && (
                 <PartialDispatchModal
                     order={partialTarget}
@@ -702,7 +707,7 @@ export default function OrdersPanel() {
                                     <th className="px-4 py-3">Contenido</th>
                                     <th className="px-4 py-3">Estado Actual</th>
                                     <th className="px-4 py-3 text-right">Acción de Planta</th>
-                                    <th className="w-10 px-2 py-3" aria-label="Eliminar"></th>
+                                    <th className="w-20 px-2 py-3" aria-label="Ver / eliminar"></th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-[#C8CDC9]/50">
@@ -721,7 +726,14 @@ export default function OrdersPanel() {
                                             className={`hover:bg-slate-50/80 ${isLate ? 'border-l-4 border-l-red-400' : ''}`}
                                         >
                                             <td className="px-4 py-3.5 font-mono font-bold text-[#2E4040]">
-                                                #{order.order_number}
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setDetailId(order.id)}
+                                                    className="font-mono font-bold hover:text-[#3F8346] hover:underline"
+                                                    title="Ver el pedido completo"
+                                                >
+                                                    #{order.order_number}
+                                                </button>
                                                 {order.parent_order_id && (
                                                     <div
                                                         className="font-sans text-[10px] font-semibold text-purple-700"
@@ -947,7 +959,15 @@ export default function OrdersPanel() {
                                                     )}
                                                 </div>
                                             </td>
-                                            <td className="px-2 py-3.5 text-right">
+                                            <td className="whitespace-nowrap px-2 py-3.5 text-right">
+                                                <button
+                                                    onClick={() => setDetailId(order.id)}
+                                                    className="rounded-md p-1.5 text-[#2E4040] transition hover:bg-[#C8CDC9]/40"
+                                                    title={`Ver el pedido #${order.order_number} completo`}
+                                                    aria-label={`Ver el pedido #${order.order_number} completo`}
+                                                >
+                                                    <Eye className="h-4 w-4" />
+                                                </button>
                                                 {order.status === 'en_cola' && (
                                                 <button
                                                     onClick={() => handleDeleteOrder(order)}

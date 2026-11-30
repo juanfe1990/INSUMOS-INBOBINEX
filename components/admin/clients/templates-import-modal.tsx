@@ -39,7 +39,7 @@ export default function TemplatesImportModal({
         if (!result || result.errors.length > 0 || result.data.length === 0) return;
         setSaving(true);
         const { data, error } = await supabase.rpc('replace_client_templates', {
-            p_data: result.data.map((d) => ({ client_id: d.client_id, reorder_days: d.reorder_days, lines: d.lines })),
+            p_data: result.data.map((d) => ({ client_id: d.client_id, lines: d.lines })),
         });
         setSaving(false);
         if (error) return toast.error('No se pudo importar: ' + error.message);
@@ -106,7 +106,6 @@ export default function TemplatesImportModal({
                                         <thead className="text-[#949E97]">
                                             <tr className="border-b border-[#C8CDC9]">
                                                 <th className="py-1 text-left font-semibold">Cliente</th>
-                                                <th className="py-1 text-right font-semibold">Frecuencia</th>
                                                 <th className="py-1 text-right font-semibold">Rollos</th>
                                                 <th className="py-1 text-right font-semibold">Productos</th>
                                             </tr>
@@ -115,7 +114,6 @@ export default function TemplatesImportModal({
                                             {result.data.map((d) => (
                                                 <tr key={d.client_id}>
                                                     <td className="py-1">{d.client_name}</td>
-                                                    <td className="py-1 text-right">{d.reorder_days ? `${d.reorder_days} días` : '—'}</td>
                                                     <td className="py-1 text-right">{d.lines.filter((l) => l.kind === 'stretch').length}</td>
                                                     <td className="py-1 text-right">{d.lines.filter((l) => l.kind !== 'stretch').length}</td>
                                                 </tr>
@@ -125,7 +123,7 @@ export default function TemplatesImportModal({
                                 </div>
                             )}
                             <p className="text-[11px] text-amber-700">
-                                Al aplicar se reemplaza el pedido habitual (y la frecuencia, si viene) de los clientes del archivo. Los demás no cambian.
+                                Al aplicar se reemplaza el pedido habitual de los clientes del archivo. Los demás no cambian.
                             </p>
                         </>
                     )}

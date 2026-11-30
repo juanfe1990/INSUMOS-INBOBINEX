@@ -16,9 +16,6 @@ import { analyzeStretch, type StretchLine } from '@/lib/stretch-lines';
 import { linesToTemplatePayload, templatesToLines } from '@/lib/client-templates';
 import type { FilmCutWidth } from '@/lib/types';
 
-const INPUT =
-    'w-full rounded border border-[#C8CDC9] px-2.5 py-1.5 text-xs focus:border-[#3F8346] focus:outline-none';
-const LABEL = 'block text-[10px] font-semibold text-[#949E97] mb-1';
 const fmtCOP = (n: number) => '$' + Math.round(n).toLocaleString('es-CO');
 
 /**
@@ -44,7 +41,6 @@ export default function ClientTemplateModal({
     const [saving, setSaving] = useState(false);
     const [stretch, setStretch] = useState<StretchLine[]>([]);
     const [products, setProducts] = useState<ProductLine[]>([]);
-    const [reorderDays, setReorderDays] = useState(client.reorder_days ? String(client.reorder_days) : '');
 
     useEffect(() => {
         supabase
@@ -86,11 +82,9 @@ export default function ClientTemplateModal({
     const save = async () => {
         if (stretchAnalysis.firstError) return toast.error(stretchAnalysis.firstError);
         if (productChecks.firstError) return toast.error(productChecks.firstError);
-        const days = reorderDays.trim() === '' ? null : Math.floor(Number(reorderDays));
-        if (days !== null && !(days > 0)) return toast.error('La frecuencia debe ser un número de días mayor a 0');
         setSaving(true);
         const { error } = await supabase.rpc('replace_client_templates', {
-            p_data: [{ client_id: client.id, reorder_days: days, lines: linesToTemplatePayload(stretch, products) }],
+            p_data: [{ client_id: client.id, lines: linesToTemplatePayload(stretch, products) }],
         });
         setSaving(false);
         if (error) return toast.error('No se pudo guardar: ' + error.message);
@@ -126,21 +120,6 @@ export default function ClientTemplateModal({
                     </div>
                 ) : (
                     <div className="space-y-4 overflow-y-auto px-4 sm:px-6 py-5">
-                        <div className="max-w-xs">
-                            <label className={LABEL}>Pide cada (días)</label>
-                            <input
-                                type="number"
-                                min="1"
-                                step="1"
-                                value={reorderDays}
-                                onChange={(e) => setReorderDays(e.target.value)}
-                                placeholder="Ej: 15 (vacío = sin frecuencia)"
-                                className={INPUT}
-                            />
-                            <p className="mt-0.5 text-[10px] text-[#949E97]">
-                                Con la frecuencia, las estadísticas avisan cuándo debería volver a pedir.
-                            </p>
-                        </div>
 
                         <div className="space-y-2 rounded-lg border border-[#C8CDC9] bg-slate-50/50 p-3.5">
                             <p className="text-xs font-bold text-[#2E4040]">Rollos de stretch</p>

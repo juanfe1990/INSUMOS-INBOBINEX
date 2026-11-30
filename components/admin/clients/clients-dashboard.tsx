@@ -3,10 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
     AlertOctagon,
-    AlertTriangle,
     ArrowDownRight,
     ArrowUpRight,
-    CalendarClock,
     FileSpreadsheet,
     Loader2,
     Minus,
@@ -280,43 +278,7 @@ export default function ClientsDashboard() {
                         </section>
                     </div>
 
-                    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                        {/* Recompra */}
-                        <section className="rounded-xl border border-[#C8CDC9] bg-white p-4 shadow-sm">
-                            <h3 className="mb-1 flex items-center gap-1.5 text-sm font-bold text-[#2E4040]">
-                                <CalendarClock className="h-4 w-4 text-[#3F8346]" /> Deberían pedir pronto
-                            </h3>
-                            <p className="mb-2 text-[10px] text-[#949E97]">Según la frecuencia de cada cliente (Pedido habitual). Próximos 7 días o atrasados.</p>
-                            {(data.reorder as any[]).length === 0 ? (
-                                <p className="py-4 text-center text-xs text-[#949E97]">Nadie por ahora.</p>
-                            ) : (
-                                <ul className="divide-y divide-[#C8CDC9]/40">
-                                    {(data.reorder as any[]).map((r) => {
-                                        const late = r.days_left < 0;
-                                        return (
-                                            <li key={r.id} className="flex items-center justify-between gap-2 py-1.5 text-xs">
-                                                <div className="min-w-0">
-                                                    <p className="truncate font-semibold text-[#2E4040]">{r.name}</p>
-                                                    <p className="text-[10px] text-[#949E97]">
-                                                        Cada {r.reorder_days} días · último {r.last_order}
-                                                        {r.template_lines > 0 ? ` · ${r.template_lines} línea(s) habituales` : ''}
-                                                    </p>
-                                                </div>
-                                                <span
-                                                    className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                                                        late ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-800'
-                                                    }`}
-                                                >
-                                                    {late ? <AlertOctagon className="h-3 w-3" /> : <AlertTriangle className="h-3 w-3" />}
-                                                    {late ? `Atrasado ${-r.days_left} d` : r.days_left === 0 ? 'Hoy' : `En ${r.days_left} d`}
-                                                </span>
-                                            </li>
-                                        );
-                                    })}
-                                </ul>
-                            )}
-                        </section>
-
+                    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                         {/* Inactivos */}
                         <section className="rounded-xl border border-[#C8CDC9] bg-white p-4 shadow-sm">
                             <h3 className="mb-1 flex items-center gap-1.5 text-sm font-bold text-[#2E4040]">

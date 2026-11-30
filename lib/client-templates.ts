@@ -74,7 +74,6 @@ export function linesToTemplatePayload(stretch: StretchLine[], products: Product
 export const TEMPLATE_CSV_HEADERS = [
     'cliente_nit',
     'cliente',
-    'frecuencia_dias',
     'tipo',
     'referencia',
     'medida_cm',
@@ -91,7 +90,7 @@ export const TEMPLATE_CSV_HELP = [
     'bobina: referencia = nombre de la bobina madre (venta en kg)',
     'core: medida_cm + material_core (venta de cores armados)',
     'material_core: referencia = nombre del material de cores (venta en kg)',
-    'Un cliente sin líneas pero con frecuencia: deja tipo vacío. Al importar se REEMPLAZA el pedido habitual de los clientes que aparezcan en el archivo.',
+    'Al importar se REEMPLAZA el pedido habitual de los clientes que aparezcan en el archivo.',
 ];
 
 type Catalog = {
@@ -108,11 +107,8 @@ export function buildTemplateRows(clients: Client[], templates: ClientOrderTempl
     const matName = (c?: CoreSpecification | null) => cat.coreMaterials.find((m) => m.id === c?.core_material_id)?.name || '';
     for (const cl of [...clients].sort((a, b) => a.business_name.localeCompare(b.business_name))) {
         const lines = templates.filter((t) => t.client_id === cl.id).sort((a, b) => a.position - b.position);
-        const head = [cl.nit_rut || '', cl.business_name, cl.reorder_days ?? ''];
-        if (lines.length === 0) {
-            if (cl.reorder_days) rows.push([...head, '', '', '', '', '', '', '']);
-            continue;
-        }
+        const head = [cl.nit_rut || '', cl.business_name];
+        if (lines.length === 0) continue;
         for (const t of lines) {
             const raw = cat.raws.find((r) => r.id === t.raw_material_id);
             const core = cat.cores.find((c) => c.id === t.core_id);
@@ -194,7 +190,7 @@ const toNum = (s: string) => {
 
 export type ImportIssue = { row: number; message: string };
 export type ImportResult = {
-    data: { client_id: string; client_name: string; reorder_days: number | null; lines: ReturnType<typeof linesToTemplatePayload> }[];
+    data: { client_id: string; client_name: string; lines: ReturnType<typeof linesToTemplatePayload> }[];
     errors: ImportIssue[];
     lineCount: number;
 };
@@ -230,18 +226,11 @@ export function resolveTemplateImport(table: string[][], clients: Client[], cat:
         }
         let entry = byClient.get(client.id);
         if (!entry) {
-            entry = { client_id: client.id, client_name: client.business_name, reorder_days: null, lines: [] };
+            entry = { client_id: client.id, client_name: client.business_name, lines: [] };
             byClient.set(client.id, entry);
         }
-        const freq = get(r, 'frecuencia_dias');
-        if (freq) {
-            const f = Math.floor(toNum(freq));
-            if (!(f > 0)) errors.push({ row: rowNo, message: 'frecuencia_dias debe ser un número de días mayor a 0' });
-            else entry.reorder_days = f;
-        }
-
         const kind = norm(get(r, 'tipo'));
-        if (!kind) return; // fila solo con frecuencia
+        if (!kind) return; // fila sin línea
         const ref = get(r, 'referencia');
         const qty = toNum(get(r, 'cantidad'));
         const price = get(r, 'precio') ? toNum(get(r, 'precio')) : 0;

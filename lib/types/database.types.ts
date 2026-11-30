@@ -242,6 +242,8 @@ export interface Database {
           is_historical: boolean;
           historical_cost: number | null;
           historical_description: string | null;
+          parent_order_id: string | null;
+          delivered_at: string | null;
           started_at: string | null;
           completed_at: string | null;
           shipped_at: string | null;

@@ -347,7 +347,6 @@ export default function ClientsPanel() {
                                     </span>
                                     <span className="font-normal text-[#949E97]">
                                         {templateCount(client.id) > 0 ? `${templateCount(client.id)} línea(s)` : 'Sin configurar'}
-                                        {client.reorder_days ? ` · cada ${client.reorder_days} d` : ''}
                                     </span>
                                 </button>
                             </div>
