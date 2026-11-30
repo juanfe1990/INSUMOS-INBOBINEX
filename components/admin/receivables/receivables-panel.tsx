@@ -63,7 +63,8 @@ export default function ReceivablesPanel() {
             const { data, error } = await supabase
                 .from('orders')
                 .select('*, client:clients(*), payments:customer_payments(*)')
-                .neq('status', 'cancelado')
+                // La cuenta por cobrar nace al ENTREGAR el pedido (Enviado → Entregado)
+                .eq('status', 'entregado')
                 .order('due_date', { ascending: true });
             if (error) throw error;
             // Las facturas históricas que ya venían PAGADAS no son cartera: su dinero entró antes del

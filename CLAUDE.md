@@ -292,7 +292,8 @@ CREATE TABLE public.order_items (
 #### Cuentas por Cobrar e IVA (ver `supabase/migrations/20261103060000_receivables_and_vat.sql`)
 - `clients.payment_terms_days` (0 = contado) y `clients.credit_limit` (null = sin límite; solo **avisa** al crear pedidos).
 - `orders`: `subtotal` (antes de IVA) + `tax_amount` = `total_amount`; `apply_vat` (interruptor por pedido, 19%), `payment_terms_days` (por defecto el del cliente), `due_date`, `paid_amount`, `payment_status`.
-- **Vencimiento:** al crear = `delivery_date + plazo` (estimado); al pasar a `'enviado'` el trigger `tr_orders_receivable_fields` lo recalcula desde la fecha real de despacho.
+- **La cuenta por cobrar nace al ENTREGAR** (2026-11-30, migración `20261130040000`): solo los pedidos `entregado` son cartera (Cuentas por Cobrar, `financial_dashboard`, `clients_dashboard`, saldo en la tabla de pedidos). `orders.delivered_at` = momento de la entrega.
+- **Vencimiento:** al crear = `delivery_date + plazo` (estimado); al pasar a `'entregado'` el trigger `tr_orders_receivable_fields` lo recalcula = `delivered_at + plazo`. Los anticipos antes de entregar se siguen permitiendo. El aviso de cupo al crear pedidos sigue sumando todos los pedidos abiertos.
 - `customer_payments(order_id → RESTRICT, payment_date, amount, withholding_amount, method, reference, notes)`: el trigger `tr_sync_order_payments` recalcula `paid_amount` (= recibido + retención) y `payment_status`; bloquea sobrepagos y pagos a pedidos cancelados. Un pedido con pagos **no se puede borrar**.
 - RLS pagos: admin y vendedor leen/registran; solo admin edita/elimina.
 - Los precios del pedido se digitan **antes de IVA**.

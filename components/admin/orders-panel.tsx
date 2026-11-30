@@ -844,7 +844,7 @@ export default function OrdersPanel() {
                                                         {order.document_type === 'remision' && ' · remisión'}
                                                     </span>
                                                 </div>
-                                                {order.status !== 'cancelado' && Number(order.total_amount) > 0 && (() => {
+                                                {order.status === 'entregado' && Number(order.total_amount) > 0 && (() => {
                                                     const balance = Math.max(
                                                         Number(order.total_amount) - Number(order.paid_amount || 0),
                                                         0
