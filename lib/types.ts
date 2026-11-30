@@ -156,6 +156,8 @@ export type Order = {
     invoice_number?: string | null;
     /** Documento con el que sale: factura (electrónica) o remisión */
     document_type?: 'factura' | 'remision';
+    /** Entrega parcial: pedido original del que salió esta parte */
+    parent_order_id?: string | null;
     /** Pedido histórico cargado desde Excel: sin stretch ni inventario, fuera del P&G */
     is_historical?: boolean;
     historical_cost?: number | null;

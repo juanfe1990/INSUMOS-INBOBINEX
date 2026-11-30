@@ -50,6 +50,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import ShipOrderModal from '@/components/admin/orders/ship-order-modal';
+import PartialDispatchModal from '@/components/admin/orders/partial-dispatch-modal';
 
 const STATUS_CONFIG: Record<OrderStatus, { label: string; bg: string; text: string; icon: any }> = {
     pendiente: { label: 'Pendiente Oficina', bg: 'bg-gray-100', text: 'text-gray-700', icon: Clock },
@@ -118,6 +119,8 @@ export default function OrdersPanel() {
     const [shipTarget, setShipTarget] = useState<Order | null>(null);
     // 'deliver' = Enviado → Entregado con la factura; 'edit' = solo registrar / corregir el número
     const [shipMode, setShipMode] = useState<'deliver' | 'edit'>('deliver');
+    // Entrega parcial de un pedido en embobinado
+    const [partialTarget, setPartialTarget] = useState<Order | null>(null);
     const [confirmDialog, confirm] = useConfirm();
 
     // Primera medida por defecto: bobina con stock y su primer core compatible
@@ -491,6 +494,16 @@ export default function OrdersPanel() {
     return (
         <div className="space-y-6">
             {confirmDialog}
+            {partialTarget && (
+                <PartialDispatchModal
+                    order={partialTarget}
+                    onClose={() => setPartialTarget(null)}
+                    onDone={() => {
+                        setPartialTarget(null);
+                        fetchData();
+                    }}
+                />
+            )}
             {shipTarget && (
                 <ShipOrderModal
                     order={shipTarget}
@@ -709,6 +722,14 @@ export default function OrdersPanel() {
                                         >
                                             <td className="px-4 py-3.5 font-mono font-bold text-[#2E4040]">
                                                 #{order.order_number}
+                                                {order.parent_order_id && (
+                                                    <div
+                                                        className="font-sans text-[10px] font-semibold text-purple-700"
+                                                        title="Entrega parcial: salió de este pedido"
+                                                    >
+                                                        Parcial de #{orders.find((o) => o.id === order.parent_order_id)?.order_number ?? '—'}
+                                                    </div>
+                                                )}
                                                 {order.invoice_number && (order.is_historical || !['enviado', 'entregado'].includes(order.status)) && (
                                                     <div className="font-sans text-[10px] font-semibold text-[#949E97]">{order.invoice_number}</div>
                                                 )}
@@ -887,6 +908,16 @@ export default function OrdersPanel() {
                                                             Completar
                                                         </button>
                                                     )}
+                                                    {order.status === 'en_embobinado' &&
+                                                        (order.items || []).reduce((a, i) => a + Number(i.quantity), 0) > 1 && (
+                                                            <button
+                                                                onClick={() => setPartialTarget(order)}
+                                                                className="rounded border border-purple-600 bg-white px-2.5 py-1 text-xs font-semibold text-purple-700 hover:bg-purple-50"
+                                                                title="Despachar ahora solo una parte de los rollos"
+                                                            >
+                                                                Entrega parcial
+                                                            </button>
+                                                        )}
                                                     {order.status === 'listo_despacho' && (
                                                         <button
                                                             onClick={() => handleStatusChange(order.id, 'enviado')}

@@ -1559,6 +1559,10 @@ export interface Database {
         };
         Returns: string;
       };
+      partial_dispatch: {
+        Args: { p_order_id: string; p_items: Json; p_products?: Json };
+        Returns: Json;
+      };
       deliver_order: {
         Args: { p_order_id: string; p_invoice_number: string };
         Returns: Json;
