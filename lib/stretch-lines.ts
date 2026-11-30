@@ -4,8 +4,9 @@ import { allowedRollWidths, fmtCm, passPlan, rollsPerPass } from '@/lib/film-cut
 /**
  * Medidas de stretch de un pedido (o de un pedido habitual): cada línea es una medida
  * de rollo con su bobina madre, core, peso por rollo, cantidad y precio.
- * Mismas reglas que la RPC create_order: corte permitido, peso > core y stock COMBINADO
- * por bobina (kg de película de todas las líneas) y por core (unidades de todas las líneas).
+ * Mismas reglas que la RPC create_order: corte permitido y peso > core (bloquean).
+ * El stock COMBINADO por bobina (kg de todas las líneas) y por core (unidades) NO bloquea
+ * (2026-11-30: se pueden subir pedidos sin stock): queda como `stockWarning` para avisar.
  */
 export type StretchLine = {
     key: number;
@@ -31,6 +32,8 @@ export type StretchCheck = {
     allowedWidths: number[];
     error: string | null;
     warning: string | null;
+    /** Con el inventario actual no alcanza para producir esta medida (no bloquea el pedido) */
+    stockWarning: string | null;
 };
 
 let seq = 1;
@@ -110,6 +113,7 @@ export function analyzeStretch(
                     : !error && coreWeight === 0
                       ? 'El core no tiene peso promedio definido (se toma 0 g)'
                       : null,
+            stockWarning: null,
         };
         if (raw) filmByRaw[raw.id] = (filmByRaw[raw.id] || 0) + kg;
         if (core) unitsByCore[core.id] = (unitsByCore[core.id] || 0) + qty;
@@ -118,7 +122,8 @@ export function analyzeStretch(
         filmKg += kg;
     }
 
-    // Stock combinado: si varias medidas comparten bobina o core, se suman
+    // Stock combinado: si varias medidas comparten bobina o core, se suman. Solo AVISA.
+    const stockWarnings: string[] = [];
     if (checkStock) {
         for (const l of lines) {
             const c = checks[l.key];
@@ -128,12 +133,19 @@ export function analyzeStretch(
             const shared = (n: number) => (n > 1 ? ' (sumando las medidas que la comparten)' : '');
             const rawLines = lines.filter((x) => x.raw_material_id === c.raw!.id).length;
             const coreLines = lines.filter((x) => x.core_id === c.core!.id).length;
+            const msgs: string[] = [];
             if (needKg > Number(c.raw.current_stock_kg))
-                c.error = `Película insuficiente en "${c.raw.name}": se requieren ${fmtKg(needKg)} kg y hay ${fmtKg(
-                    Number(c.raw.current_stock_kg)
-                )} kg${shared(rawLines)}`;
-            else if (needUnits > Number(c.core.current_stock_units))
-                c.error = `Solo hay ${c.core.current_stock_units} cores de ${fmtCm(c.core.length_cm)} cm y se requieren ${needUnits}${shared(coreLines)}`;
+                msgs.push(
+                    `Película: se requieren ${fmtKg(needKg)} kg de "${c.raw.name}" y hay ${fmtKg(Number(c.raw.current_stock_kg))} kg${shared(rawLines)}`
+                );
+            if (needUnits > Number(c.core.current_stock_units))
+                msgs.push(
+                    `Cores: se requieren ${needUnits} de ${fmtCm(c.core.length_cm)} cm y hay ${c.core.current_stock_units}${shared(coreLines)}`
+                );
+            if (msgs.length) {
+                c.stockWarning = msgs.join(' · ');
+                for (const m of msgs) if (!stockWarnings.includes(m)) stockWarnings.push(m);
+            }
         }
     }
 
@@ -151,6 +163,8 @@ export function analyzeStretch(
         rolls,
         filmKg,
         firstError: idx >= 0 ? `Medida ${idx + 1}: ${checks[firstKey!].error}` : null,
+        /** Faltantes de inventario (película / cores) del pedido completo: avisos, no bloquean */
+        stockWarnings,
     };
 }
 

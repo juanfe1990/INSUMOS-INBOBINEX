@@ -226,11 +226,12 @@ export default function OrdersPanel() {
         () => analyzeStretch(stretchLines, rawMaterials, cores, cuts),
         [stretchLines, rawMaterials, cores, cuts]
     );
-    const stretchReserved = stretchAnalysis.reserved;
-
+    // Los productos de bodega se validan solo por su propia cantidad (igual que create_order):
+    // el stretch sin stock ya no bloquea, solo avisa (stretchAnalysis.stockWarnings).
+    const noReserved = useMemo(() => ({}), []);
     const productAnalysis = useMemo(
-        () => analyzeLines(productLines, catalog, stretchReserved),
-        [productLines, catalog, stretchReserved]
+        () => analyzeLines(productLines, catalog, noReserved),
+        [productLines, catalog, noReserved]
     );
 
     // Actualizar dirección al seleccionar cliente
@@ -306,12 +307,17 @@ export default function OrdersPanel() {
             });
             if (error) throw error;
 
-            const res = (data || {}) as { order_number?: number; status?: string };
+            const res = (data || {}) as { order_number?: number; status?: string; warnings?: string[] };
             toast.success(
                 res.status === 'listo_despacho'
                     ? `Pedido #${res.order_number} registrado: listo para despacho (inventario descontado)`
                     : `Pedido #${res.order_number} registrado y enviado a planta`
             );
+            if (res.warnings && res.warnings.length > 0)
+                toast.warning('Con el inventario actual no alcanza para producir este pedido', {
+                    description: res.warnings.join(' · '),
+                    duration: 9000,
+                });
             setShowModal(false);
             setNotes('');
             setProductLines([]);
@@ -1173,6 +1179,21 @@ export default function OrdersPanel() {
                                             Supera el cupo del cliente: saldo pendiente {formatCOP(clientOpenBalance)} + este pedido{' '}
                                             {formatCOP(orderTotal)} &gt; cupo {formatCOP(creditLimit || 0)}. Puedes crearlo igual.
                                         </span>
+                                    </div>
+                                )}
+                                {stretchAnalysis.stockWarnings.length > 0 && (
+                                    <div className="mt-2 flex items-start gap-1.5 rounded-md border border-amber-200 bg-amber-50 p-2 text-[11px] text-amber-800">
+                                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                                        <div>
+                                            <p className="font-semibold">
+                                                Con el inventario actual no alcanza para producir este pedido. Puedes crearlo igual.
+                                            </p>
+                                            <ul className="mt-0.5 list-disc pl-4">
+                                                {stretchAnalysis.stockWarnings.map((w) => (
+                                                    <li key={w}>{w}</li>
+                                                ))}
+                                            </ul>
+                                        </div>
                                     </div>
                                 )}
                             </div>

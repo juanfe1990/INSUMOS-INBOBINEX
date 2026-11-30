@@ -240,7 +240,7 @@ CREATE TABLE public.order_items (
   - **317 facturas** (FE 1–FE 327; FE 190 y FE 228 venían en dos filas -1/-2 y se unieron; FE 300 con la fecha del archivo, 11-dic-2026 (corregido el mismo día: **respetar siempre las fechas del archivo**, no aplicar correcciones de cargas anteriores); números con espacios / "No. FE 6" normalizados; IVA 19 %): ventas sin IVA $393.227.028, total $467.940.176, costo $312.626.897; **47 pendientes por $88.627.211**.
   - **91 remisiones** (sin IVA): ventas $105.672.914, costo $87.737.667; **13 pendientes por $8.506.429**. REM 1020 repetida → la segunda `REM 1020-2`; REM 1014–1019 vencimiento = fecha; **4 de Esteban sin número** (17-sep, 22-sep, 24-sep, 2-oct) quedaron con `invoice_number` NULL.
   - Pedidos #1–#408 en orden cronológico. Sin clientes nuevos (los 3 nombres sin punto final se asociaron al existente). La carga se subió con una función temporal protegida por token y una tabla de paso, ambas eliminadas.
-  - Los gastos fijos históricos (feb–oct) se borraron en el vaciado: el P&G de esos meses no tiene gastos hasta que se vuelvan a cargar.
+  - Gastos fijos históricos feb–oct **recargados** el mismo día (migración `20261127020000`, imagen `gastosfijos.jpeg`): 9 gastos pagados sin cuenta, $77.668.000. `generate_recurring_expenses` **no genera plantillas** en un mes que tiene su total de "Gastos fijos (histórico)" (evita duplicar).
 - `orders.invoice_number` (ej. "FE 310", único), `is_historical`, `historical_cost` (costo sin IVA del Excel), `historical_description`.
 - 2026-11-17: se cargaron 302 pedidos (FE 1–FE 310) desde `ARCHIVO PARA CARGAR JUANES.xlsx`: estado `entregado`, sin `order_items`/`order_products`, **sin inventario**; FE 190 y FE 228 venían en dos filas y se unieron; FE 300 tenía fecha 11-dic (error) y se cargó 11-nov.
 - Pagadas: un `customer_payments` por el total con fecha = fecha límite, **sin `account_id`** y con `customer_payments.is_historical = true` (migración `20261117020000`): el trigger `tr_protect_historical_payments` impide editarlos o borrarlos (nadie les asigna cuenta → el ingreso no se registra dos veces). Las históricas **pagadas no aparecen en Cuentas por Cobrar** y sus pagos no cuentan como "cobrado" (CxC ni estadísticas). Pendientes: quedan en cartera con `due_date` = fecha límite y se cobran normal, con cuenta.
@@ -441,15 +441,16 @@ Ver DDL completo en `supabase/migrations/20261103010000_suppliers_purchase_invoi
 
 1. **Varias medidas de stretch por pedido (cambio pedido por el dueño, 2026-11-05):**
    - Un pedido puede llevar **varias medidas** de stretch fabricado (una fila de `order_items` por medida), p. ej. rollos de 15 cm y de 45 cm en la misma factura. La regla anterior de "una sola medida" quedó **derogada**.
-   - `create_order` recibe `p_stretch` como **arreglo** (sigue aceptando un objeto único) y valida el stock **combinado**: kg de película por bobina y unidades por core sumando todas las medidas + productos de bodega de la misma referencia.
+   - `create_order` recibe `p_stretch` como **arreglo** (sigue aceptando un objeto único) y calcula el stock **combinado** (kg por bobina y unidades por core de todas las medidas + productos de la misma referencia) para **avisar** si no alcanza (ver regla 3).
    - Frontend: `lib/stretch-lines.ts` (`analyzeStretch`, misma validación) + `components/admin/orders/stretch-lines-editor.tsx`; app: `src/stretchLines.ts`.
    - Además del stretch, un pedido puede llevar **cualquier cantidad de productos de bodega** (`order_products`). Un pedido puede ser solo de productos (no pasa por planta).
 2. **Correspondencia de Medidas:**
    - El pedido se crea eligiendo una **bobina madre con stock** (define color, ancho y calibre) y un **core** cuya medida sea un **corte permitido** de esa bobina (`film_cut_widths`; ej. bobina 60 cm → cores de 15, 20 o 30 cm). `create_order` lo valida con `film_rolls_per_pass`.
    - `custom_length_cm` = medida del rollo (core); `custom_caliber_microns` se copia de la bobina; `bobina_width_cm` y `rolls_per_pass` quedan como snapshot para planta.
    - El consumo **no cambia** por el corte: se descuenta de la bobina exacta el peso real de todos los rollos, `(weight_grams − core) × cantidad / 1000`. Si la cantidad no es múltiplo de los rollos por pasada, el formulario solo **avisa** (pistas sin usar), no bloquea.
-3. **Validación Preventiva de Cores:**
-   - Si `cantidad_solicitada > core.current_stock_units`, el pedido se bloquea y se alerta al usuario.
+3. **Pedidos sin stock (cambio del dueño, 2026-11-30, migración `20261130010000`):**
+   - Si no alcanza la **película** (kg de la bobina) o los **cores armados** para el stretch, el pedido **SE CREA** igual y se **avisa** ("Con el inventario actual no alcanza para producir…"): `create_order` devuelve `warnings[]`; web (`stretchAnalysis.stockWarnings`, aviso por medida y sobre el botón, toast al crear) y app (`st.stockWarnings`, aviso por medida y en la barra inferior). Se pueden elegir bobinas **sin stock**.
+   - Los **productos de bodega** (`order_products`) **sí** siguen bloqueando por su propia cantidad (al despachar se exige su stock). Al pasar a `listo_despacho` el stretch se descuenta sin bloquear (mínimo 0).
 4. **Roles y Flujos de Producción:**
    - Los operarios en la app móvil únicamente ven pedidos en estados: `'en_cola'` y `'en_embobinado'`.
    - Al completar un embobinado en planta, el estado avanza a `'listo_despacho'`.

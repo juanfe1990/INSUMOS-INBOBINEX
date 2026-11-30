@@ -54,7 +54,8 @@ export default function StretchLinesEditor({
         const last = lines[lines.length - 1];
         const raw =
             raws.find((r) => r.id === last?.raw_material_id) ||
-            raws.find((r) => templateMode || Number(r.current_stock_kg) > 0) ||
+            raws.find((r) => Number(r.current_stock_kg) > 0) ||
+            raws[0] ||
             null;
         const used = new Set(lines.map((l) => l.core_id));
         const compatible = compatibleCores(raw, cores, cuts);
@@ -84,9 +85,8 @@ export default function StretchLinesEditor({
 
             {lines.map((line, idx) => {
                 const c = checks[line.key];
-                const rawOptions = raws.filter(
-                    (r) => templateMode || Number(r.current_stock_kg) > 0 || r.id === line.raw_material_id
-                );
+                // Se listan TODAS las bobinas (también sin stock): el pedido se puede subir y solo se avisa
+                const rawOptions = raws;
                 const compatible = compatibleCores(c?.raw || null, cores, cuts);
                 return (
                     <div key={line.key} className="rounded-lg border border-[#C8CDC9] bg-white p-3 shadow-sm">
@@ -118,7 +118,11 @@ export default function StretchLinesEditor({
                                     {rawOptions.map((r) => (
                                         <option key={r.id} value={r.id}>
                                             {r.name} — {r.color} · {fmtCm(r.width_cm)} cm · {Number(r.caliber_microns)} µ
-                                            {templateMode ? '' : ` — ${fmtKg(Number(r.current_stock_kg))} kg`}
+                                            {templateMode
+                                                ? ''
+                                                : Number(r.current_stock_kg) > 0
+                                                  ? ` — ${fmtKg(Number(r.current_stock_kg))} kg`
+                                                  : ' — sin stock'}
                                         </option>
                                     ))}
                                 </select>
@@ -212,6 +216,14 @@ export default function StretchLinesEditor({
                                             </span>
                                         )}
                                         <span className="ml-auto font-semibold">{fmtCOP(c.subtotal)}</span>
+                                    </div>
+                                )}
+                                {c.stockWarning && !templateMode && (
+                                    <div className="flex items-start gap-1.5 rounded border border-amber-200 bg-amber-50 p-1.5 font-semibold text-amber-800">
+                                        <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                                        <span>
+                                            Con el inventario actual no alcanza para producir esta medida. {c.stockWarning}
+                                        </span>
                                     </div>
                                 )}
                                 {c.warning && <p className="text-amber-700">{c.warning}</p>}
