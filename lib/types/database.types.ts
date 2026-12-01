@@ -1561,6 +1561,10 @@ export interface Database {
         };
         Returns: string;
       };
+      invoice_lookup: {
+        Args: { p_query?: string; p_documents?: string; p_from?: string; p_to?: string; p_limit?: number };
+        Returns: Json;
+      };
       partial_dispatch: {
         Args: { p_order_id: string; p_items: Json; p_products?: Json };
         Returns: Json;

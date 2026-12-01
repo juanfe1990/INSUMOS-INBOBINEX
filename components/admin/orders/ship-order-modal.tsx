@@ -7,13 +7,14 @@ import { createClient } from '@/lib/supabase/client';
 import { formatCOP } from '@/components/admin/suppliers/utils';
 import type { Order } from '@/lib/types';
 
-/** Misma normalización que fn_normalize_invoice_number en la base: "fe-310" → "FE 310"; "310" → "FE 310" */
+/** Misma normalización que fn_normalize_invoice_number en la base: "fe-0310" → "FE 310"; "310" → "FE 310"; remisión "088" → "REM 88" */
 export function normalizeInvoiceNumber(value: string, documentType: 'factura' | 'remision' = 'factura'): string {
     const v = value.trim().replace(/\s+/g, ' ').toUpperCase();
     if (!v) return '';
-    if (/^\d+$/.test(v)) return `${documentType === 'remision' ? 'REM' : 'FE'} ${v}`;
-    const m = v.match(/^([A-Z]+)[ -]*(\d+)$/);
-    return m ? `${m[1]} ${m[2]}` : v;
+    const noZeros = (d: string) => d.replace(/^0+/, '') || '0';
+    if (/^\d+$/.test(v)) return `${documentType === 'remision' ? 'REM' : 'FE'} ${noZeros(v)}`;
+    const m = v.match(/^([A-Z]+)[ .-]*(\d+)$/);
+    return m ? `${m[1]} ${noZeros(m[2])}` : v;
 }
 
 /**
@@ -79,13 +80,13 @@ export default function ShipOrderModal({
                 <form onSubmit={submit} className="space-y-4 px-4 sm:px-6 py-5">
                     <div>
                         <label className="mb-1 block text-[10px] font-semibold text-[#949E97]">
-                            {isRemision ? 'Número de remisión (opcional)' : 'Número de factura electrónica (Siigo) *'}
+                            {isRemision ? 'Número de remisión (consecutivo automático)' : 'Número de factura electrónica (Siigo) *'}
                         </label>
                         <input
                             autoFocus
                             value={value}
                             onChange={(e) => setValue(e.target.value)}
-                            placeholder={isRemision ? 'Ej: 1080' : 'Ej: FE 311 o 311'}
+                            placeholder={isRemision ? 'Ej: 88' : 'Ej: FE 311 o 311'}
                             className="w-full rounded border border-[#C8CDC9] px-3 py-2 text-base font-bold uppercase text-[#2E4040] focus:border-[#3F8346] focus:outline-none"
                         />
                         <p className="mt-1 text-[11px] text-[#949E97]">
@@ -94,7 +95,7 @@ export default function ShipOrderModal({
                                     Se guardará como <b className="text-[#2E4040]">{normalized}</b>
                                 </>
                             ) : isRemision ? (
-                                'Puedes dejarlo vacío si la remisión no tiene número.'
+                                'Si lo dejas vacío se conserva el número que tiene (o se asigna el siguiente consecutivo).'
                             ) : !required ? (
                                 'Puedes registrarlo ahora o al marcar el pedido como entregado.'
                             ) : (

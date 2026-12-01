@@ -50,6 +50,8 @@
     "firebase-admin": "^13.0.0",
     "gray-matter": "^4.0.3",
     "input-otp": "1.4.1",
+    "jspdf": "3.0.1",
+    "jspdf-autotable": "5.0.2",
     "lucide-react": "^0.544.0",
     "next": "16.1.6",
     "next-themes": "^0.4.6",

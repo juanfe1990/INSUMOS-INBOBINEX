@@ -1,13 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import { FileBarChart2, Gauge, Users } from 'lucide-react';
+import { FileBarChart2, FileSearch, Gauge, Users } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 import FinancialDashboard from './financial-dashboard';
 import IncomeStatement from './income-statement';
+import InvoiceSearch from './invoice-search';
 import ClientsDashboard from '@/components/admin/clients/clients-dashboard';
 
-type View = 'indicadores' | 'resultados' | 'clientes';
+type View = 'indicadores' | 'resultados' | 'facturas' | 'clientes';
 
 /**
  * Dashboard unificado: indicadores financieros con alertas, estado de resultados
@@ -56,10 +57,12 @@ export default function FinancePanel() {
             <div className="flex flex-wrap gap-2 border-b border-[#C8CDC9]/80 pb-2 print:hidden">
                 {isAdmin && tab('indicadores', 'Indicadores y alertas', Gauge)}
                 {isAdmin && tab('resultados', 'Estado de resultados', FileBarChart2)}
+                {isAdmin && tab('facturas', 'Buscar factura', FileSearch)}
                 {tab('clientes', 'Clientes y ventas', Users)}
             </div>
             {current === 'indicadores' && <FinancialDashboard />}
             {current === 'resultados' && <IncomeStatement />}
+            {current === 'facturas' && <InvoiceSearch />}
             {current === 'clientes' && <ClientsDashboard />}
         </div>
     );

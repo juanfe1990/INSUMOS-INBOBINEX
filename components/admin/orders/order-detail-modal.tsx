@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Loader2, X, ArrowLeft } from 'lucide-react';
+import { Loader2, X, ArrowLeft, FileDown } from 'lucide-react';
+import { downloadRemisionesPdf } from '@/lib/remision-pdf';
 import { toast } from 'sonner';
 import { createClient } from '@/lib/supabase/client';
 
@@ -55,6 +56,7 @@ export default function OrderDetailModal({ orderId, onClose }: { orderId: string
     const [children, setChildren] = useState<any[]>([]);
     const [waste, setWaste] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
+    const [pdfBusy, setPdfBusy] = useState(false);
 
     useEffect(() => {
         let alive = true;
@@ -140,9 +142,29 @@ export default function OrderDetailModal({ orderId, onClose }: { orderId: string
                             <p className="truncate text-[11px] text-[#949E97]">{order?.client?.business_name}</p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="rounded-md p-1 text-[#949E97] hover:bg-[#C8CDC9]/30" aria-label="Cerrar">
-                        <X className="h-5 w-5" />
-                    </button>
+                    <div className="flex items-center gap-2">
+                        {order?.document_type === 'remision' && !loading && (
+                            <button
+                                onClick={async () => {
+                                    setPdfBusy(true);
+                                    try {
+                                        await downloadRemisionesPdf(supabase, [order.id]);
+                                    } catch (e: any) {
+                                        toast.error('No se pudo generar el PDF: ' + (e?.message || e));
+                                    } finally {
+                                        setPdfBusy(false);
+                                    }
+                                }}
+                                disabled={pdfBusy}
+                                className="flex items-center gap-1.5 rounded-md bg-[#2E4040] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1f2c2c] disabled:opacity-50"
+                            >
+                                {pdfBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileDown className="h-3.5 w-3.5" />} PDF remisión
+                            </button>
+                        )}
+                        <button onClick={onClose} className="rounded-md p-1 text-[#949E97] hover:bg-[#C8CDC9]/30" aria-label="Cerrar">
+                            <X className="h-5 w-5" />
+                        </button>
+                    </div>
                 </div>
 
                 {loading || !order ? (
