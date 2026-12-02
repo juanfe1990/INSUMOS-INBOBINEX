@@ -6,7 +6,7 @@ export type Json =
   | { [key: string]: Json | undefined }
   | Json[];
 
-export type UserRole = 'admin' | 'vendedor' | 'operario';
+export type UserRole = 'admin' | 'vendedor' | 'operario' | 'cores';
 export type OrderPriority = 'baja' | 'normal' | 'alta' | 'urgente';
 export type OrderStatus =
   | 'pendiente'
@@ -1564,6 +1564,18 @@ export interface Database {
       invoice_lookup: {
         Args: { p_query?: string; p_documents?: string; p_from?: string; p_to?: string; p_limit?: number };
         Returns: Json;
+      };
+      core_assembly_history: {
+        Args: { p_days?: number };
+        Returns: Json;
+      };
+      register_push_token: {
+        Args: { p_token: string; p_platform?: string };
+        Returns: undefined;
+      };
+      unregister_push_token: {
+        Args: { p_token: string };
+        Returns: undefined;
       };
       partial_dispatch: {
         Args: { p_order_id: string; p_items: Json; p_products?: Json };

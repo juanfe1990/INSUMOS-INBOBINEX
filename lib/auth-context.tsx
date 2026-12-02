@@ -50,8 +50,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
 
         const prof = await fetchProfile(sessionUser.id);
-        if (prof && prof.role === 'operario') {
-            // Operario detectado: revocar sesión y no permitir acceso al panel web
+        if (prof && (prof.role === 'operario' || prof.role === 'cores')) {
+            // Operario o cores detectado: revocar sesión y no permitir acceso al panel web
             await supabase.auth.signOut();
             setUser(null);
             setProfile(null);
@@ -113,13 +113,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             if (data.user) {
                 const profileData = await fetchProfile(data.user.id);
 
-                if (profileData && profileData.role === 'operario') {
+                if (profileData && (profileData.role === 'operario' || profileData.role === 'cores')) {
                     // Expulsar inmediatamente
                     await supabase.auth.signOut();
                     setUser(null);
                     setProfile(null);
                     throw new Error(
-                        'Acceso no autorizado: Las cuentas de Operario solo pueden ingresar desde la aplicación móvil de planta.'
+                        'Acceso no autorizado: Las cuentas de Operario y de Cores solo pueden ingresar desde la aplicación móvil.'
                     );
                 }
 

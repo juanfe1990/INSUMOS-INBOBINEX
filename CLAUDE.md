@@ -102,7 +102,7 @@ c:\Users\jubla\Desktop\Inbobinex\
 - **Moneda:** Todos los precios y costos se expresan en **COP (Pesos Colombianos)** sin decimales.
 
 ### Enums de PostgreSQL:
-- `user_role`: `'admin' | 'vendedor' | 'operario'`
+- `user_role`: `'admin' | 'vendedor' | 'operario' | 'cores'` (`cores` desde 2026-12-01: solo app, sin pedidos)
 - `order_status`: `'pendiente' | 'en_cola' | 'en_embobinado' | 'listo_despacho' | 'enviado' | 'entregado' | 'cancelado'`
 - `order_priority`: `'baja' | 'normal' | 'alta' | 'urgente'`
 - `film_type`: `'manual' | 'maquina' | 'preestirado' | 'color_negro' | 'color_azul' | 'otro'`
@@ -248,6 +248,11 @@ CREATE TABLE public.order_items (
 - 39 clientes nuevos con contacto/teléfono/dirección "Por completar" y el plazo de pago más usado en el Excel.
 - 2026-11-19: **remisiones** desde `ARCHIVO REMISIONADOS JUANES.xlsx`: 83 pedidos `invoice_number = 'REM 1001'…`, `document_type = 'remision'`, **sin IVA**, mismo tratamiento histórico (pagadas con pago histórico bloqueado; 12 pendientes en cartera por $4.893.460). La REM 1020 venía repetida: la segunda (13-ago, Juan Carlos Serna) quedó como `REM 1020-2`. REM 1014–1019 tenían fecha límite anterior a la remisión: vencimiento = fecha de la remisión. 10 clientes nuevos "Por completar".
 - Gastos fijos históricos feb–oct 2026 (imagen `gastosfijos.jpeg`, migración `20261119020000`): un gasto ocasional **pagado sin cuenta** por mes (último día), categoría `Gastos fijos (histórico)` (operacional, 5195). Ojo: las ocurrencias de "ARRIENDO BODEGA" jul–oct (pendientes) podrían duplicar el arriendo incluido en esos totales.
+
+#### Rol `cores` y aviso de pedidos URGENTES (ver `20261201010000_role_cores.sql` y `20261201020000_cores_role_and_urgent_push.sql`)
+- **Rol `cores`** (2026-12-01, pedido del dueño): personas que solo arman cores. App → `src/screens/CoresScreen.tsx` (sin pedidos ni $): "Armar cores" (`RegisterCoresModal`), "Desperdicio" (`WasteModal` con `allowedKinds` core/material_core), pestañas **Stock** (material kg y cores por medida agrupados por material, alerta de mínimo) e **Historial** (14 días, RPC **`core_assembly_history(p_days)`** sin valores: medida, unidades, material, quién armó / cortó). Permisos: `register_core_assembly`, `register_waste` (solo core/material_core, sin pedido), `workers_select`; **no** está en las políticas de `orders`/`order_items`/`clients`. La web lo rechaza (como al operario). `handle_new_user` acepta `role: 'cores'` en los metadatos. Aún no hay usuarios con este rol (se asigna en `profiles.role`).
+- **Pedido urgente en embobinado:** trigger `tr_notify_urgent_winding` (AFTER UPDATE OF status, priority): cuando un pedido queda `en_embobinado` + `urgente` envía con **pg_net** (esquema `extensions`, funciones en `net`) un push de Expo (`https://exp.host/--/api/v2/push/send`, canal `urgentes`, sonido `urgente.wav`) a los tokens de **`push_tokens`** de usuarios activos **admin y operario** (nunca cores). Una falla del envío no bloquea el cambio de estado. RPC `register_push_token` / `unregister_push_token` (al cerrar sesión).
+- App (`src/notifications.ts`, `useUrgentAlerts` en `App.js`): crea el canal Android `urgentes` con `assets/sounds/urgente.wav` (plugin `expo-notifications` en `app.json`), pide permiso y registra el token. **Push real requiere Firebase** (`google-services.json` + clave FCM en EAS); sin eso `getExpoPushTokenAsync` falla y se usa el **aviso local** por Realtime de `orders` (solo con la app abierta o en segundo plano). Requiere APK nuevo (módulo nativo).
 
 #### Entrega parcial (ver `20261130030000_partial_dispatch.sql`)
 - **RPC `partial_dispatch(p_order_id, p_items [{id, quantity}], p_products? [{id, quantity}])`** (admin, vendedor y operario): solo con el pedido **`en_embobinado`**. Crea un pedido **hijo** (`orders.parent_order_id` = original) con los rollos/productos digitados (mismo cliente, IVA, plazo, documento) y lo pasa a **`listo_despacho`** (descuenta SOLO su inventario); el original sigue `en_embobinado` con lo restante. Totales de ambos con `fn_recalc_order_totals`. Bloquea: despachar todos los rollos (usar "listo para despacho"), sin rollos, o si el pedido tiene pagos.
@@ -404,7 +409,7 @@ Ver `supabase/migrations/20261105010000_multi_stretch_client_templates.sql`.
 - Importar / exportar CSV (`lib/client-templates.ts`): columnas `cliente_nit; cliente; tipo; referencia; medida_cm; material_core; peso_g; cantidad; precio`. Se resuelve por nombre (bobina, material, producto o SKU) sin tildes/mayúsculas; NIT sin puntos ni DV; números con formato colombiano (`1.100`, `8,3`). Vista previa con errores por fila antes de aplicar.
 
 #### Estadísticas de clientes: RPC `clients_dashboard(p_from, p_to)` (admin y vendedor)
-Pedidos no cancelados por fecha de creación: resumen (ventas sin IVA, pedidos, clientes, ticket, rollos, kg, stretch vs bodega, cobrado, cartera), periodo anterior equivalente, serie diaria, ventas por cliente (con saldo y vencido), rollos por medida, película por tipo, productos de bodega top, estados, **recompra** (según `reorder_days`) e inactivos. Web: Dashboard → Clientes y ventas (`components/admin/clients/clients-dashboard.tsx`); app: `src/screens/ClientsStatsScreen.tsx` (pestaña Clientes).
+Pedidos no cancelados por fecha de creación: resumen (ventas sin IVA, pedidos, clientes, ticket, rollos, kg, stretch vs bodega, cobrado, cartera), periodo anterior equivalente, serie diaria, ventas por cliente (con saldo y vencido), rollos por medida, película por tipo, productos de bodega top, estados, **recompra** (según `reorder_days`) e inactivos. Web: Dashboard → Clientes y ventas (`components/admin/clients/clients-dashboard.tsx`); app: `src/screens/ClientsStatsScreen.tsx` (pestaña Clientes). Parámetro **`p_delivered_only`** (migración `20261201030000`, por defecto false = web como antes): la **app la llama con true** → solo pedidos `entregado` por fecha de entrega (`delivered_at`; históricos = fecha del documento).
 
 #### `waste_records` (Desperdicios / mermas)
 Ver `supabase/migrations/20261104060000_waste_records.sql`. Documento fuente de toda merma.
@@ -574,6 +579,7 @@ Ver DDL completo en `supabase/migrations/20261103010000_suppliers_purchase_invoi
 - [x] El detalle del pedido muestra los productos de bodega a "Incluir en el despacho".
 - [x] Expo SDK 58. Interfaz con íconos Ionicons (sin emojis), cabecera con secciones-contador y botón flotante "Armar cores".
 - [x] Pedido rápido con **varias medidas** y carga automática del **pedido habitual**; tarjetas de planta muestran todas las medidas.
+- [x] Fecha de entrega: Hoy / Mañana / Pasado o **Calendario** (`src/components/CalendarModal.tsx`, JS puro: meses adelante, sin días pasados, atajos +1 semana / +15 días / +1 mes) para pedidos a largo plazo.
 - [x] Pestaña **Clientes** (admin): estadísticas por rango (7/30/90 días, mes) con la misma RPC `clients_dashboard`.
 - [x] **Admin en la app** (barra inferior): pedido rápido (cliente, stretch, insumos, entrega, IVA, plazo) y Proveedores/CxP (KPIs, facturas abiertas/vencidas, registrar pago, nueva factura con bobina / material cores / insumo / otro, IVA y ReteFuente). Reutilizan las mismas RPC que la web.
 

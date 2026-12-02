@@ -17,7 +17,7 @@ function AdminShell({ children }: { children: React.ReactNode }) {
     }
 
     // Los operarios o usuarios sin autenticar NUNCA pasan al dashboard; se quedan en login
-    if (!user || role === 'operario') {
+    if (!user || role === 'operario' || role === 'cores') {
         return <AdminLogin />;
     }
 

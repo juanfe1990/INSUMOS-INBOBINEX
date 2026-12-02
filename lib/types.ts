@@ -45,7 +45,7 @@ export interface PostData {
     contentHtml?: string;
 }
 
-export type UserRole = 'admin' | 'vendedor' | 'operario';
+export type UserRole = 'admin' | 'vendedor' | 'operario' | 'cores';
 export type OrderPriority = 'baja' | 'normal' | 'alta' | 'urgente';
 export type OrderStatus =
     | 'pendiente'
