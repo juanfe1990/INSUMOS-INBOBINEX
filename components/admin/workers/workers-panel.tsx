@@ -89,11 +89,12 @@ export default function WorkersPanel() {
 
     const load = useCallback(async () => {
         const [w, e, p] = await Promise.all([
-            supabase.from('workers').select('*').order('full_name'),
+            // Ficha completa (cédula, teléfono, banco) solo por RPC de administrador
+            supabase.rpc('admin_list_workers'),
             supabase.from('worker_earnings').select('*, worker:workers(full_name)').is('payment_id', null).order('work_date', { ascending: false }).order('created_at'),
             supabase
                 .from('worker_payments')
-                .select('*, worker:workers(full_name, bank_name, bank_account), account:treasury_accounts(name)')
+                .select('*, worker:workers(full_name), account:treasury_accounts(name)')
                 .order('payment_date', { ascending: false })
                 .order('created_at', { ascending: false })
                 .limit(300),
@@ -516,7 +517,10 @@ export default function WorkersPanel() {
                                                                 {p.period_from === p.period_to ? p.period_from : `${p.period_from} a ${p.period_to}`}
                                                             </td>
                                                             <td className="py-1.5 text-[#949E97]">
-                                                                {[p.worker?.bank_name, p.worker?.bank_account].filter(Boolean).join(' · ')}
+                                                                {(() => {
+                                                                    const w = workers.find((x) => x.id === p.worker_id);
+                                                                    return [w?.bank_name, w?.bank_account].filter(Boolean).join(' · ');
+                                                                })()}
                                                             </td>
                                                             <td className="py-1.5 text-right font-bold">{formatCOP(Number(p.amount))}</td>
                                                         </tr>

@@ -1561,6 +1561,14 @@ export interface Database {
         };
         Returns: string;
       };
+      admin_list_workers: {
+        Args: Record<string, never>;
+        Returns: Database['public']['Tables']['workers']['Row'][];
+      };
+      kardex_movement_detail: {
+        Args: { p_id: string };
+        Returns: Json;
+      };
       invoice_lookup: {
         Args: { p_query?: string; p_documents?: string; p_from?: string; p_to?: string; p_limit?: number };
         Returns: Json;
@@ -1576,6 +1584,10 @@ export interface Database {
       unregister_push_token: {
         Args: { p_token: string };
         Returns: undefined;
+      };
+      partial_shipment: {
+        Args: { p_order_id: string; p_items: Json; p_products?: Json };
+        Returns: Json;
       };
       partial_dispatch: {
         Args: { p_order_id: string; p_items: Json; p_products?: Json };

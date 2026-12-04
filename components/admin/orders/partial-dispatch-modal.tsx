@@ -10,11 +10,54 @@ import type { Order } from '@/lib/types';
 const fmtN = (n: number) => Number(n).toLocaleString('es-CO', { maximumFractionDigits: 2 });
 
 /**
- * ENTREGA PARCIAL de un pedido "En embobinado" (RPC partial_dispatch):
- * los rollos digitados salen como un pedido nuevo en "Listo para despacho" (descuenta su inventario)
- * y el resto sigue "En embobinado" en el pedido original.
+ * Dividir un pedido:
+ *  - mode "dispatch" = ENTREGA PARCIAL de un pedido "En embobinado" (RPC partial_dispatch): lo digitado sale como
+ *    pedido nuevo en "Listo para despacho" (descuenta su inventario) y el resto sigue "En embobinado".
+ *  - mode "shipment" = ENVÍO PARCIAL de un pedido "Listo para despacho" (RPC partial_shipment): lo digitado sale
+ *    como pedido nuevo "Enviado" (el transporte no alcanza para todo); el resto sigue listo. No descuenta
+ *    inventario otra vez: reparte el costo ya descontado.
  */
-export default function PartialDispatchModal({ order, onClose, onDone }: { order: Order; onClose: () => void; onDone: () => void }) {
+const MODE_TEXT = {
+    dispatch: {
+        title: 'Entrega parcial',
+        rpc: 'partial_dispatch' as const,
+        intro: (
+            <>
+                Digita lo que sale <b>ahora</b>: pasa a un pedido nuevo en <b>Listo para despacho</b> (se descuenta su inventario) y el
+                resto sigue <b>En embobinado</b>.
+            </>
+        ),
+        leftLabel: 'Sigue en embobinado',
+        allMsg: 'Son todos los rollos: usa "Completar" (listo para despacho)',
+        needRolls: true,
+    },
+    shipment: {
+        title: 'Envío parcial',
+        rpc: 'partial_shipment' as const,
+        intro: (
+            <>
+                Digita lo que <b>lleva el transporte ahora</b>: pasa a un pedido nuevo <b>Enviado</b> y el resto sigue <b>Listo para despacho</b>{' '}
+                para el siguiente viaje. El inventario ya estaba descontado: solo se reparte su costo entre las dos partes.
+            </>
+        ),
+        leftLabel: 'Sigue listo para despacho',
+        allMsg: 'Es todo el pedido: usa "Marcar Salida / Enviado"',
+        needRolls: false,
+    },
+};
+
+export default function PartialDispatchModal({
+    order,
+    onClose,
+    onDone,
+    mode = 'dispatch',
+}: {
+    order: Order;
+    onClose: () => void;
+    onDone: () => void;
+    mode?: 'dispatch' | 'shipment';
+}) {
+    const T = MODE_TEXT[mode];
     const [supabase] = useState(() => createClient());
     const items = order.items || [];
     const products = order.products || [];
@@ -27,6 +70,8 @@ export default function PartialDispatchModal({ order, onClose, onDone }: { order
         let left = 0;
         let amount = 0;
         let error: string | null = null;
+        let prodOut = 0;
+        let prodLeft = 0;
         for (const it of items) {
             const q = Number(rolls[it.id] || 0);
             if (q < 0 || !Number.isInteger(q)) error = 'Los rollos deben ser números enteros';
@@ -40,29 +85,39 @@ export default function PartialDispatchModal({ order, onClose, onDone }: { order
             if (q < 0) error = 'Las cantidades no pueden ser negativas';
             else if (q > Number(p.quantity)) error = `"${p.description}": máximo ${fmtN(Number(p.quantity))} ${p.unit}`;
             amount += Math.max(q, 0) * Number(p.unit_price || 0);
+            prodOut += Math.max(q, 0);
+            prodLeft += Number(p.quantity) - Math.max(q, 0);
         }
-        if (!error && out === 0) error = 'Digita cuántos rollos salen ahora';
-        if (!error && left === 0) error = 'Son todos los rollos: usa "Completar" (listo para despacho)';
+        if (!error && T.needRolls && out === 0) error = 'Digita cuántos rollos salen ahora';
+        if (!error && !T.needRolls && out === 0 && prodOut === 0) error = 'Digita cuántos rollos o productos salen ahora';
+        if (!error && (T.needRolls ? left === 0 : left === 0 && prodLeft === 0)) error = T.allMsg;
         const tax = order.apply_vat ? Math.round(amount * Number(order.vat_rate ?? 0.19)) : 0;
         return { out, left, amount, total: Math.round(amount) + tax, error };
-    }, [items, products, rolls, prods, order.apply_vat, order.vat_rate]);
+    }, [items, products, rolls, prods, order.apply_vat, order.vat_rate, T]);
 
     const submit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (calc.error) return toast.error(calc.error);
         setSaving(true);
-        const { data, error } = await supabase.rpc('partial_dispatch', {
+        const { data, error } = await supabase.rpc(T.rpc, {
             p_order_id: order.id,
             p_items: items.filter((it) => Number(rolls[it.id] || 0) > 0).map((it) => ({ id: it.id, quantity: Number(rolls[it.id]) })),
             p_products: products.filter((p) => Number(prods[p.id] || 0) > 0).map((p) => ({ id: p.id, quantity: Number(prods[p.id]) })),
         });
         setSaving(false);
         if (error) return toast.error(error.message);
-        const r = (data || {}) as { new_order_number?: number; dispatched_rolls?: number; remaining_rolls?: number };
-        toast.success(`Entrega parcial: pedido #${r.new_order_number} con ${r.dispatched_rolls} rollos listo para despacho`, {
-            description: `El pedido #${order.order_number} sigue en embobinado con ${r.remaining_rolls} rollos.`,
-            duration: 7000,
-        });
+        const r = (data || {}) as { new_order_number?: number; dispatched_rolls?: number; shipped_rolls?: number; remaining_rolls?: number };
+        if (mode === 'shipment') {
+            toast.success(`Envío parcial: pedido #${r.new_order_number} enviado con ${r.shipped_rolls} rollos`, {
+                description: `El pedido #${order.order_number} sigue listo para despacho con ${r.remaining_rolls} rollos.`,
+                duration: 7000,
+            });
+        } else {
+            toast.success(`Entrega parcial: pedido #${r.new_order_number} con ${r.dispatched_rolls} rollos listo para despacho`, {
+                description: `El pedido #${order.order_number} sigue en embobinado con ${r.remaining_rolls} rollos.`,
+                duration: 7000,
+            });
+        }
         onDone();
     };
 
@@ -71,7 +126,7 @@ export default function PartialDispatchModal({ order, onClose, onDone }: { order
             <div className="max-h-[calc(100dvh-1rem)] w-full max-w-lg overflow-y-auto rounded-xl border border-[#C8CDC9] bg-[#FDFDFD] shadow-2xl sm:max-h-[92vh]">
                 <div className="flex items-center justify-between border-b border-[#C8CDC9] px-4 py-4 sm:px-6">
                     <div>
-                        <h3 className="font-heading text-base font-bold text-[#2E4040]">Entrega parcial</h3>
+                        <h3 className="font-heading text-base font-bold text-[#2E4040]">{T.title}</h3>
                         <p className="text-[11px] text-[#949E97]">
                             Pedido #{order.order_number} · {order.client?.business_name}
                         </p>
@@ -81,10 +136,7 @@ export default function PartialDispatchModal({ order, onClose, onDone }: { order
                     </button>
                 </div>
                 <form onSubmit={submit} className="space-y-4 px-4 py-5 sm:px-6">
-                    <p className="text-xs text-[#2E4040]">
-                        Digita lo que sale <b>ahora</b>: pasa a un pedido nuevo en <b>Listo para despacho</b> (se descuenta su inventario) y el
-                        resto sigue <b>En embobinado</b>.
-                    </p>
+                    <p className="text-xs text-[#2E4040]">{T.intro}</p>
 
                     <div className="overflow-x-auto">
                         <table className="w-full text-xs" style={{ fontVariantNumeric: 'tabular-nums' }}>
@@ -163,7 +215,7 @@ export default function PartialDispatchModal({ order, onClose, onDone }: { order
                             </div>
                         </div>
                         <div>
-                            <div className="text-[10px] text-[#949E97]">Sigue en embobinado</div>
+                            <div className="text-[10px] text-[#949E97]">{T.leftLabel}</div>
                             <div className="font-bold">{calc.left} rollos</div>
                         </div>
                     </div>
@@ -181,7 +233,7 @@ export default function PartialDispatchModal({ order, onClose, onDone }: { order
                             className="flex items-center gap-1.5 rounded-md bg-[#3F8346] px-5 py-2 text-xs font-semibold text-white hover:bg-[#2d6332] disabled:opacity-50"
                         >
                             {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <PackageCheck className="h-3.5 w-3.5" />}
-                            Despachar {calc.out > 0 ? `${calc.out} rollos` : ''}
+                            {mode === 'shipment' ? 'Enviar' : 'Despachar'} {calc.out > 0 ? `${calc.out} rollos` : ''}
                         </button>
                     </div>
                 </form>

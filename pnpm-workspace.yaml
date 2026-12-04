@@ -1,5 +1,5 @@
 allowBuilds:
   '@firebase/util': false
-  core-js: set this to true or false
+  core-js: false
   protobufjs: false
   sharp: false

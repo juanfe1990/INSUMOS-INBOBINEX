@@ -123,6 +123,8 @@ export default function OrdersPanel() {
     const [shipMode, setShipMode] = useState<'deliver' | 'edit'>('deliver');
     // Entrega parcial de un pedido en embobinado
     const [partialTarget, setPartialTarget] = useState<Order | null>(null);
+    // Envío parcial de un pedido listo para despacho (el transporte no lleva todo)
+    const [shipmentTarget, setShipmentTarget] = useState<Order | null>(null);
     // Ver el pedido completo (solo lectura)
     const [detailId, setDetailId] = useState<string | null>(null);
     const [confirmDialog, confirm] = useConfirm();
@@ -499,6 +501,17 @@ export default function OrdersPanel() {
         <div className="space-y-6">
             {confirmDialog}
             {detailId && <OrderDetailModal orderId={detailId} onClose={() => setDetailId(null)} />}
+            {shipmentTarget && (
+                <PartialDispatchModal
+                    mode="shipment"
+                    order={shipmentTarget}
+                    onClose={() => setShipmentTarget(null)}
+                    onDone={() => {
+                        setShipmentTarget(null);
+                        fetchData();
+                    }}
+                />
+            )}
             {partialTarget && (
                 <PartialDispatchModal
                     order={partialTarget}
@@ -739,7 +752,7 @@ export default function OrdersPanel() {
                                                         className="font-sans text-[10px] font-semibold text-purple-700"
                                                         title="Entrega parcial: salió de este pedido"
                                                     >
-                                                        Parcial de #{orders.find((o) => o.id === order.parent_order_id)?.order_number ?? '—'}
+                                                        {order.split_kind === 'envio' ? 'Envío parcial de #' : 'Parcial de #'}{orders.find((o) => o.id === order.parent_order_id)?.order_number ?? '—'}
                                                     </div>
                                                 )}
                                                 {order.invoice_number && (order.is_historical || !['enviado', 'entregado'].includes(order.status)) && (
@@ -936,6 +949,15 @@ export default function OrdersPanel() {
                                                             className="rounded bg-green-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-green-700"
                                                         >
                                                             Marcar Salida / Enviado
+                                                        </button>
+                                                    )}
+                                                    {order.status === 'listo_despacho' && !order.is_historical && (
+                                                        <button
+                                                            onClick={() => setShipmentTarget(order)}
+                                                            className="rounded border border-green-600 bg-white px-2.5 py-1 text-xs font-semibold text-green-700 hover:bg-green-50"
+                                                            title="El transporte no lleva todo: enviar ahora solo una parte"
+                                                        >
+                                                            Envío parcial
                                                         </button>
                                                     )}
                                                     {order.status === 'enviado' && !order.is_historical && (

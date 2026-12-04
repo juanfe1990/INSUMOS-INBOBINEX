@@ -18,6 +18,7 @@ import FilmCutsManager from '@/components/admin/inventory/film-cuts-manager';
 import WastePanel from '@/components/admin/inventory/waste-panel';
 import CardboardCutField from '@/components/admin/inventory/cardboard-cut-field';
 import CoreLaborSummary from '@/components/admin/inventory/core-labor-summary';
+import KardexDetailModal from '@/components/admin/inventory/kardex-detail-modal';
 import WorkerSplitEditor, { type WorkerShare } from '@/components/admin/workers/worker-split-editor';
 import type { Worker } from '@/lib/types';
 import InvoiceFormModal from '@/components/admin/suppliers/invoice-form-modal';
@@ -42,6 +43,7 @@ import {
     CheckCircle2,
     X,
     Trash2,
+    Eye,
     Boxes,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -166,6 +168,8 @@ export default function InventoryPanel() {
     // Filtros Kardex
     const [kardexFilterType, setKardexFilterType] = useState<string>('all');
     const [kardexSearch, setKardexSearch] = useState<string>('');
+    // Detalle de la operación de un movimiento del Kardex
+    const [kardexDetailId, setKardexDetailId] = useState<string | null>(null);
 
     // Modales
     // Compra de bobina = factura de compra (proveedor + CxP + Kardex + costo promedio)
@@ -235,7 +239,7 @@ export default function InventoryPanel() {
     useEffect(() => {
         supabase
             .from('workers')
-            .select('*')
+            .select('id, full_name, work_type, is_active')
             .eq('is_active', true)
             .in('work_type', ['cores', 'ambos'])
             .order('full_name')
@@ -1776,7 +1780,12 @@ export default function InventoryPanel() {
                                                     : config.isPositive;
 
                                             return (
-                                                <tr key={t.id} className="hover:bg-[#F9FBFA] transition-colors">
+                                                <tr
+                                                    key={t.id}
+                                                    onClick={() => setKardexDetailId(t.id)}
+                                                    className="cursor-pointer hover:bg-[#F9FBFA] transition-colors"
+                                                    title="Ver el detalle de la operación"
+                                                >
                                                     <td className="px-4 py-3 text-gray-500 whitespace-nowrap">
                                                         {dateStr}
                                                     </td>
@@ -1810,13 +1819,29 @@ export default function InventoryPanel() {
                                                             </span>
                                                         </div>
                                                     </td>
-                                                    <td className="px-4 py-3 text-gray-500 text-[11px] max-w-[200px] truncate">
-                                                        {t.notes || '—'}
+                                                    <td className="px-4 py-3 text-gray-500 text-[11px] max-w-[220px]">
+                                                        <div className="truncate">{t.notes || '—'}</div>
+                                                        <span className="text-[10px] font-semibold text-[#3F8346]">Ver detalle →</span>
                                                     </td>
-                                                    <td className="px-4 py-3 text-right">
+                                                    <td className="whitespace-nowrap px-4 py-3 text-right">
                                                         <button
                                                             type="button"
-                                                            onClick={() => handleDeleteTransaction(t)}
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                setKardexDetailId(t.id);
+                                                            }}
+                                                            className="rounded-md p-1.5 text-gray-500 hover:bg-[#C8CDC9]/40 hover:text-[#2E4040] transition"
+                                                            title="Ver el detalle de la operación"
+                                                            aria-label="Ver el detalle de la operación"
+                                                        >
+                                                            <Eye className="h-3.5 w-3.5" />
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                handleDeleteTransaction(t);
+                                                            }}
                                                             disabled={saving}
                                                             className="rounded-md p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600 transition disabled:opacity-40"
                                                             title="Eliminar este registro de inventario del Kardex"
@@ -1834,6 +1859,8 @@ export default function InventoryPanel() {
                     )}
                 </div>
             )}
+
+            {kardexDetailId && <KardexDetailModal movementId={kardexDetailId} onClose={() => setKardexDetailId(null)} />}
 
             {/* ============================================================== */}
             {/* MODAL: AJUSTE POR CONTEO / INVENTARIO INICIAL DE BOBINA         */}

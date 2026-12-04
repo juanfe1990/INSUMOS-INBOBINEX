@@ -158,6 +158,8 @@ export type Order = {
     document_type?: 'factura' | 'remision';
     /** Entrega parcial: pedido original del que salió esta parte */
     parent_order_id?: string | null;
+    /** 'produccion' = entrega parcial (embobinado) · 'envio' = envío parcial (transporte) */
+    split_kind?: 'produccion' | 'envio' | null;
     /** Momento de la entrega: aquí nace la cuenta por cobrar */
     delivered_at?: string | null;
     /** Pedido histórico cargado desde Excel: sin stretch ni inventario, fuera del P&G */
